@@ -1,0 +1,33 @@
+{
+  "name": "小羊踩独轮车 · 竖屏极限挑战",
+  "short_name": "小羊独轮车",
+  "description": "纯移动端竖屏纵深主视角独轮车平衡跳跃游戏，顶着强侧风跨越栅栏、草垛、水洼、断桥与窄木桥！",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#77c6f0",
+  "theme_color": "#75c4ef",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
