@@ -11,9 +11,8 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <title>小羊踩独轮车 · 竖屏极限挑战</title>
+  <title>小羊踩独轮车 · 山野漫游</title>
   <style>
-    /* 绘本牧场风全局设计令牌 */
     :root {
       --ink: #3a2b22;
       --ink-soft: #6a5446;
@@ -21,7 +20,6 @@
       --cream-warm: #f6e8ce;
       --card-border: #d5b88e;
       --meadow: #4f9f42;
-      --meadow-dark: #32702a;
       --sun: #f6b73c;
       --sun-deep: #d47e14;
       --coral: #e3573f;
@@ -59,7 +57,6 @@
       justify-content: center;
     }
 
-    /* 纯移动端竖屏主舞台：手机全屏铺满，桌面端居中呈现竖屏画框 */
     .game-shell {
       position: relative;
       width: 100vw;
@@ -98,7 +95,7 @@
       outline-offset: 2px;
     }
 
-    /* 顶部极简两行移动端 HUD（无星星，专注距离、障碍与平衡） */
+    /* 顶部极简两行移动端 HUD（无星星） */
     .hud-top {
       position: absolute;
       top: 0;
@@ -110,7 +107,7 @@
         "stats actions"
         "meter meter";
       align-items: center;
-      row-gap: 0.38rem;
+      row-gap: 0.36rem;
       column-gap: 0.45rem;
       padding-top: max(0.6rem, env(safe-area-inset-top, 0px));
       padding-left: max(0.7rem, env(safe-area-inset-left, 0px));
@@ -132,7 +129,7 @@
       grid-area: stats;
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.36rem;
       flex-wrap: nowrap;
       pointer-events: none;
     }
@@ -141,21 +138,21 @@
       grid-area: actions;
       display: flex;
       align-items: center;
-      gap: 0.36rem;
+      gap: 0.34rem;
       pointer-events: auto;
     }
 
     .stat-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
-      padding: 0.32rem 0.65rem;
+      gap: 0.28rem;
+      padding: 0.3rem 0.6rem;
       background: rgb(255 250 240 / 0.9);
       border: 2px solid var(--card-border);
       border-radius: 999px;
-      box-shadow: 0 3px 0 rgb(118 88 54 / 0.22);
+      box-shadow: 0 3px 0 rgb(118 88 54 / 0.2);
       font-weight: 800;
-      font-size: clamp(0.84rem, 0.78rem + 0.35vw, 0.96rem);
+      font-size: clamp(0.8rem, 0.75rem + 0.3vw, 0.94rem);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       backdrop-filter: blur(4px);
@@ -174,21 +171,21 @@
       flex-shrink: 0;
     }
 
-    /* 中央大号平衡水平仪 */
+    /* 中央大号平衡水平仪 + 当前地貌标签 */
     .balance-meter-wrap {
       grid-area: meter;
       justify-self: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.18rem;
-      padding: 0.3rem 0.68rem 0.36rem;
+      gap: 0.16rem;
+      padding: 0.26rem 0.65rem 0.32rem;
       background: rgb(255 250 240 / 0.9);
-      border: 2.5px solid var(--card-border);
-      border-radius: 16px;
-      box-shadow: 0 3px 0 rgb(118 88 54 / 0.22);
+      border: 2px solid var(--card-border);
+      border-radius: 15px;
+      box-shadow: 0 3px 0 rgb(118 88 54 / 0.2);
       backdrop-filter: blur(4px);
-      min-inline-size: min(62vw, 226px);
+      min-inline-size: min(60vw, 224px);
       pointer-events: none;
       transition: border-color 120ms ease-out, background-color 120ms ease-out;
     }
@@ -198,10 +195,18 @@
       background: rgb(255 231 227 / 0.96);
     }
 
-    .balance-meter-label {
-      font-size: 0.72rem;
+    .balance-meter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.5rem;
+      font-size: 0.68rem;
       font-weight: 800;
       line-height: 1;
+    }
+
+    .balance-meter-label {
       color: var(--ink-soft);
     }
 
@@ -209,21 +214,45 @@
       color: var(--danger);
     }
 
+    .biome-chip {
+      padding: 0.12rem 0.44rem;
+      border-radius: 999px;
+      background: #e3f3dc;
+      color: #27631f;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .biome-chip[data-biome="mountain"] {
+      background: #e3ebf0;
+      color: #365063;
+    }
+
+    .biome-chip[data-biome="valley"] {
+      background: #d9f0ea;
+      color: #1f5c52;
+    }
+
+    .biome-chip[data-biome="plateau"] {
+      background: #fcebd2;
+      color: #824916;
+    }
+
     .balance-track {
       position: relative;
       width: 100%;
-      height: 11px;
+      height: 10px;
       border-radius: 999px;
       background: linear-gradient(
         90deg,
         var(--danger) 0%,
-        var(--warn) 18%,
-        var(--safe) 38%,
-        var(--safe) 62%,
-        var(--warn) 82%,
+        var(--warn) 16%,
+        var(--safe) 34%,
+        var(--safe) 66%,
+        var(--warn) 84%,
         var(--danger) 100%
       );
-      border: 1.5px solid rgb(58 43 34 / 0.25);
+      border: 1.5px solid rgb(58 43 34 / 0.22);
     }
 
     .balance-center-tick {
@@ -240,35 +269,34 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: var(--cream);
-      border: 3px solid var(--ink);
+      border: 2.5px solid var(--ink);
       transform: translate(-50%, -50%);
-      box-shadow: 0 2px 5px rgb(0 0 0 / 0.28);
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.24);
     }
 
-    /* 强侧风提醒徽章 */
     .wind-badge {
       position: absolute;
-      top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 98px);
+      top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 96px);
       left: 50%;
       transform: translateX(-50%);
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
-      padding: 0.26rem 0.72rem;
+      gap: 0.26rem;
+      padding: 0.22rem 0.68rem;
       border-radius: 999px;
-      background: rgb(42 126 173 / 0.88);
-      border: 2px solid rgb(255 255 255 / 0.82);
+      background: rgb(52 135 178 / 0.86);
+      border: 1.5px solid rgb(255 255 255 / 0.82);
       color: #fffdf8;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
       z-index: 11;
-      transition: opacity 180ms ease-out;
+      transition: opacity 200ms ease-out;
     }
 
     .wind-badge.is-show {
@@ -285,7 +313,7 @@
       background: rgb(255 250 240 / 0.92);
       border: 2px solid var(--card-border);
       border-radius: 14px;
-      box-shadow: 0 3px 0 rgb(118 88 54 / 0.22);
+      box-shadow: 0 3px 0 rgb(118 88 54 / 0.2);
       color: var(--ink);
     }
 
@@ -305,19 +333,19 @@
       height: 20px;
     }
 
-    /* 陀螺仪开启后角标与一键水平校准 */
+    /* 陀螺仪开启后提示防抖状态 */
     .gyro-indicator {
       position: absolute;
-      top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 98px);
+      top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 96px);
       right: max(0.7rem, env(safe-area-inset-right, 0px));
       display: none;
       align-items: center;
       gap: 0.3rem;
-      padding: 0.22rem 0.52rem;
+      padding: 0.2rem 0.5rem;
       background: rgb(225 245 222 / 0.94);
       border: 1.5px solid var(--meadow);
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       color: #205c19;
       z-index: 12;
@@ -328,19 +356,25 @@
       display: inline-flex;
     }
 
+    .gyro-indicator.is-damped {
+      background: rgb(255 244 214 / 0.95);
+      border-color: var(--sun-deep);
+      color: #7c4909;
+    }
+
     .gyro-calib-btn {
       min-inline-size: auto;
       min-block-size: auto;
-      padding: 0.14rem 0.44rem;
+      padding: 0.14rem 0.42rem;
       border-radius: 999px;
       background: #fff;
       border: 1.5px solid var(--meadow);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       color: #205c19;
     }
 
-    /* 底部双手拇指大按钮（纯移动端触控设计，无多余键盘提示角标） */
+    /* 底部双拇指按钮 + 单指拖动提示 */
     .hud-bottom {
       position: absolute;
       left: 0;
@@ -349,10 +383,10 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 0.6rem;
+      gap: 0.55rem;
       padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-      padding-left: max(0.95rem, env(safe-area-inset-left, 0px));
-      padding-right: max(0.95rem, env(safe-area-inset-right, 0px));
+      padding-left: max(0.9rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.9rem, env(safe-area-inset-right, 0px));
       pointer-events: none;
       z-index: 13;
       transition: opacity 220ms ease-out;
@@ -368,13 +402,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.16rem;
-      inline-size: clamp(78px, 21vw, 96px);
-      block-size: clamp(78px, 21vw, 96px);
+      gap: 0.15rem;
+      inline-size: clamp(76px, 20vw, 94px);
+      block-size: clamp(76px, 20vw, 94px);
       border-radius: 50%;
       background: rgb(255 250 240 / 0.88);
-      border: 3.5px solid var(--card-border);
-      box-shadow: 0 6px 0 rgb(118 88 54 / 0.34), 0 10px 24px rgb(40 30 22 / 0.22);
+      border: 3px solid var(--card-border);
+      box-shadow: 0 5px 0 rgb(118 88 54 / 0.32), 0 9px 22px rgb(40 30 22 / 0.2);
       color: var(--ink);
       pointer-events: auto;
       touch-action: none;
@@ -382,42 +416,42 @@
     }
 
     .steer-btn svg {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       pointer-events: none;
     }
 
     .steer-btn span {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 900;
       line-height: 1;
       pointer-events: none;
     }
 
     .steer-btn.is-pressed {
-      transform: translateY(4px) scale(0.95);
+      transform: translateY(3px) scale(0.95);
       background: #ffe7ad;
       border-color: var(--sun-deep);
-      box-shadow: 0 2px 0 rgb(118 88 54 / 0.34), 0 4px 10px rgb(40 30 22 / 0.16);
+      box-shadow: 0 2px 0 rgb(118 88 54 / 0.32);
     }
 
-    /* 危险倾斜时亮起提示该按哪边救车 */
     .steer-btn.is-hint {
       border-color: var(--coral);
       background: #ffe4dc;
-      box-shadow: 0 0 0 6px rgb(227 87 63 / 0.32), 0 6px 0 #a83926;
+      box-shadow: 0 0 0 5px rgb(227 87 63 / 0.28), 0 5px 0 #a83926;
     }
 
     .jump-tip-badge {
-      margin-bottom: 1.05rem;
-      padding: 0.38rem 0.78rem;
-      background: rgb(255 250 240 / 0.86);
-      border: 2px dashed rgb(138 100 58 / 0.55);
+      margin-bottom: 0.85rem;
+      padding: 0.36rem 0.72rem;
+      background: rgb(255 250 240 / 0.88);
+      border: 2px dashed rgb(138 100 58 / 0.5);
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: var(--ink-soft);
-      white-space: nowrap;
+      text-align: center;
+      line-height: 1.3;
       pointer-events: none;
       transition: opacity 400ms ease-out;
     }
@@ -426,11 +460,11 @@
       opacity: 0;
     }
 
-    /* 轻盈 Toast */
+    /* Toast */
     .toast {
       position: absolute;
       left: 50%;
-      top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 138px);
+      top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 132px);
       transform: translateX(-50%) translateY(-8px);
       padding: 0.48rem 0.9rem;
       max-width: 86%;
@@ -452,7 +486,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 封面 / 暂停 / 结算卡片层 */
+    /* 封面 / 暂停 / 结算卡片 */
     .overlay {
       position: absolute;
       inset: 0;
@@ -475,7 +509,7 @@
 
     .overlay.is-title {
       align-items: flex-start;
-      padding-top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 3.7rem);
+      padding-top: calc(max(0.6rem, env(safe-area-inset-top, 0px)) + 3.6rem);
       background: transparent;
       backdrop-filter: none;
       pointer-events: none;
@@ -483,15 +517,15 @@
 
     .overlay.is-title .panel-card {
       pointer-events: auto;
-      background: rgb(255 250 240 / 0.92);
+      background: rgb(255 250 240 / 0.93);
     }
 
     .panel-card {
-      width: min(92%, 372px);
+      width: min(92%, 376px);
       background: var(--cream);
       border: 3px solid var(--card-border);
       border-radius: 26px;
-      padding: 1.18rem 1.2rem 1.15rem;
+      padding: 1.16rem 1.2rem 1.14rem;
       box-shadow: 0 9px 0 rgb(118 88 54 / 0.24), 0 16px 32px rgb(40 30 22 / 0.18);
       text-align: center;
     }
@@ -504,14 +538,8 @@
     }
 
     @keyframes card-pop {
-      from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.94);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(14px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .title-badge {
@@ -519,9 +547,9 @@
       padding: 0.18rem 0.68rem;
       margin-bottom: 0.42rem;
       border-radius: 999px;
-      background: #ffe0d6;
-      border: 1.5px solid #e07b66;
-      color: #9e3120;
+      background: #e1f5de;
+      border: 1.5px solid #6ab55e;
+      color: #205c19;
       font-size: 0.74rem;
       font-weight: 800;
     }
@@ -544,7 +572,7 @@
     }
 
     .subtitle {
-      margin: 0.42rem 0 0.85rem;
+      margin: 0.42rem 0 0.82rem;
       font-size: 0.86rem;
       line-height: 1.45;
       color: var(--ink-soft);
@@ -576,7 +604,7 @@
     .rule-item svg {
       width: 21px;
       height: 21px;
-      color: var(--coral);
+      color: var(--sun-deep);
     }
 
     .btn-row {
@@ -591,7 +619,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.68rem 1.6rem;
+      padding: 0.68rem 1.65rem;
       min-block-size: 48px;
       background: linear-gradient(180deg, #ffca4f 0%, #f19c22 100%);
       border: 2.5px solid #a65f10;
@@ -611,20 +639,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.62rem 1.08rem;
+      padding: 0.62rem 1.05rem;
       min-block-size: 46px;
       background: #fffdf8;
       border: 2px solid var(--card-border);
       border-radius: 999px;
       color: var(--ink);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
-      box-shadow: 0 4px 0 rgb(118 88 54 / 0.24);
+      box-shadow: 0 4px 0 rgb(118 88 54 / 0.22);
     }
 
     .btn-secondary:active {
       transform: translateY(2px) scale(0.98);
-      box-shadow: 0 2px 0 rgb(118 88 54 / 0.24);
+      box-shadow: 0 2px 0 rgb(118 88 54 / 0.22);
     }
 
     .btn-secondary.is-active {
@@ -712,9 +740,9 @@
 </head>
 <body>
   <div class="game-shell" id="gameShell">
-    <canvas id="gameCanvas" aria-label="小羊踩独轮车竖屏主视角游戏"></canvas>
+    <canvas id="gameCanvas" aria-label="小羊踩独轮车竖屏山野漫游游戏"></canvas>
 
-    <!-- 顶部 HUD（无星星，专注距离、越障数与平衡） -->
+    <!-- 顶部极简 HUD -->
     <header class="hud-top is-title-mode" id="hudTop">
       <div class="hud-stats">
         <div class="stat-pill" aria-label="骑行距离">
@@ -735,7 +763,7 @@
       </div>
 
       <div class="hud-actions">
-        <button type="button" class="icon-btn" id="gyroToggleBtn" aria-label="切换陀螺仪控制" aria-pressed="false">
+        <button type="button" class="icon-btn" id="gyroToggleBtn" aria-label="切换防抖陀螺仪" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="6" y="3" width="12" height="18" rx="2.5" />
             <path d="M3.5 9.5a10 10 0 0 0 0 5" />
@@ -762,8 +790,11 @@
         </button>
       </div>
 
-      <div class="balance-meter-wrap" id="balanceMeter" aria-label="车身左右平衡仪">
-        <div class="balance-meter-label" id="balanceLabel">稳住中心</div>
+      <div class="balance-meter-wrap" id="balanceMeter" aria-label="平衡仪与当前地貌">
+        <div class="balance-meter-top">
+          <span class="balance-meter-label" id="balanceLabel">稳稳前行</span>
+          <span class="biome-chip" id="biomeChip" data-biome="meadow">阳光牧场</span>
+        </div>
         <div class="balance-track">
           <div class="balance-center-tick"></div>
           <div class="balance-pointer" id="balancePointer"></div>
@@ -771,18 +802,16 @@
       </div>
     </header>
 
-    <!-- 侧风预告徽章 -->
-    <div class="wind-badge" id="windBadge" aria-live="off">强侧风</div>
+    <div class="wind-badge" id="windBadge" aria-live="off">微风</div>
 
-    <!-- 陀螺仪角度与校准 -->
     <div class="gyro-indicator" id="gyroIndicator">
-      <span id="gyroAngleText">0°</span>
+      <span id="gyroAngleText">稳手 0°</span>
       <button type="button" class="gyro-calib-btn" id="gyroCalibBtn" aria-label="重新校准陀螺仪">校准</button>
     </div>
 
-    <!-- 底部双手平衡大按钮 -->
+    <!-- 底部平衡控制（支持双键、单指按住微拖、以及防抖陀螺仪） -->
     <div class="hud-bottom is-hidden" id="hudBottom">
-      <button type="button" class="steer-btn" id="btnLeft" aria-label="向左拉回保持平衡">
+      <button type="button" class="steer-btn" id="btnLeft" aria-label="向左拉回平衡">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" />
           <path d="M9 12h10" />
@@ -790,9 +819,9 @@
         <span>往左扶</span>
       </button>
 
-      <div class="jump-tip-badge" id="jumpTipBadge">按住蓄力 · 松开起跳</div>
+      <div class="jump-tip-badge" id="jumpTipBadge">按住蓄力跳 · 左右微拖控平衡</div>
 
-      <button type="button" class="steer-btn" id="btnRight" aria-label="向右拉回保持平衡">
+      <button type="button" class="steer-btn" id="btnRight" aria-label="向右拉回平衡">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18l6-6-6-6" />
           <path d="M5 12h10" />
@@ -804,9 +833,9 @@
     <!-- 封面卡片 -->
     <section class="overlay is-title" id="titleOverlay" aria-label="游戏开始界面">
       <div class="panel-card">
-        <span class="title-badge">竖屏主视角 · 高难度挑战</span>
+        <span class="title-badge">轻松上手 · 四大地貌穿梭</span>
         <h1>小羊踩独轮车</h1>
-        <p class="subtitle">顶着强侧风冲向终点，越过木栅栏、大草垛、水洼、断桥与窄木桥！</p>
+        <p class="subtitle">穿过阳光牧场、起伏山地、青翠谷地与暖阳高原，单手也能轻松玩！</p>
         <div class="rules-row">
           <div class="rule-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -822,19 +851,18 @@
               <path d="M7 8l-4 4 4 4" />
               <path d="M17 8l4 4-4 4" />
             </svg>
-            <span>双键/陀螺仪<br>往反方向扶</span>
+            <span>按住微拖<br>更胜陀螺仪</span>
           </div>
           <div class="rule-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 15s2-4 5-4 5 4 8 4 3-2 3-2" />
-              <path d="M12 3v5" />
+              <path d="M3 18l6-9 4 5 3-4 5 8H3z" />
             </svg>
-            <span>硬核提速<br>窄桥强侧风</span>
+            <span>山地谷地<br>高原木桥</span>
           </div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="startBtn">开始挑战</button>
-          <button type="button" class="btn-secondary" id="titleGyroBtn" aria-pressed="false">启用陀螺仪</button>
+          <button type="button" class="btn-primary" id="startBtn">开始漫游</button>
+          <button type="button" class="btn-secondary" id="titleGyroBtn" aria-pressed="false">稳手陀螺仪</button>
         </div>
         <p class="title-best-line" id="titleBestLine">历史最佳：0 m · 最高越障 0</p>
         <button type="button" class="pwa-install-btn" id="pwaInstallBtn" hidden>添加到主屏幕 · 离线畅玩</button>
@@ -844,10 +872,10 @@
     <!-- 暂停层 -->
     <section class="overlay is-hidden" id="pauseOverlay" aria-label="游戏已暂停">
       <div class="panel-card">
-        <h2>喘口气</h2>
-        <p class="subtitle">稳住车头别松懈，准备好就继续往前冲！</p>
+        <h2>歇一会儿</h2>
+        <p class="subtitle">提示：按住屏幕蓄力时直接轻轻左右滑动，就能边蓄力边稳住小羊！</p>
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="resumeBtn">继续冲刺</button>
+          <button type="button" class="btn-primary" id="resumeBtn">继续前行</button>
           <button type="button" class="btn-secondary" id="pauseRestartBtn">重新开始</button>
         </div>
       </div>
@@ -857,8 +885,8 @@
     <section class="overlay is-hidden" id="gameOverOverlay" aria-label="游戏结束">
       <div class="panel-card">
         <div class="new-record-tag" id="newRecordTag" hidden>新纪录达成!</div>
-        <h2>翻车啦！</h2>
-        <p class="fail-reason" id="failReason">失去平衡侧翻摔倒</p>
+        <h2>哎呀，歪倒啦！</h2>
+        <p class="fail-reason" id="failReason">失去平衡摔了个跟头</p>
         <div class="result-grid">
           <div class="result-cell">
             <span class="label">骑行距离</span>
@@ -887,21 +915,63 @@
     (() => {
       'use strict';
 
-      // ==================== 竖屏 3D 纵深世界物理常量 ====================
-      const ROAD_HALF_W = 1.35;         // 常规土路半宽（米）
-      const BRIDGE_HALF_W = 0.56;       // 窄木桥半宽（米）
-      const VIEW_FAR = 18.5;            // 渲染最远纵深视距（米）
-      const SLICE_STEP = 0.35;          // 道路切片精度
-      const GRAVITY = 17.5;             // 跳跃重力（m/s²）
-      const FIXED_DT = 1 / 60;          // 固定物理步长
-      const FALL_ANGLE = 1.04;          // 侧翻失败倾角（约 59.6°，比旧版更刺激）
-      const WARN_ANGLE = 0.54;          // 危险预警倾角（约 31°）
-      const MAX_CHARGE_TIME = 0.78;     // 蓄满力时长（紧凑节奏）
-      const MAX_HOLD_FULL = 0.44;       // 满力保持上限，超时强弹起
-      const COYOTE_TIME = 0.085;        // 边缘起跳宽容时间（硬核收紧）
-      const STORAGE_KEY = 'sheep_unicycle_3d_best_v2';
+      // ==================== 轻松友好物理与多地貌常量 ====================
+      const ROAD_HALF_W = 1.42;         // 常规路面半宽
+      const BRIDGE_HALF_W = 0.80;       // 友好加宽的木桥半宽（稳当许多）
+      const VIEW_FAR = 20.5;            // 纵深视距，上坡/谷地视野更壮观
+      const SLICE_STEP = 0.42;          // 道路切片精度
+      const GRAVITY = 16.2;             // 柔和跳跃重力，腾空更从容
+      const FIXED_DT = 1 / 60;
+      const FALL_ANGLE = 1.18;          // 宽容倾角阈值（约 67.6°）
+      const WARN_ANGLE = 0.62;          // 警告提醒倾角（约 35.5°）
+      const MAX_CHARGE_TIME = 0.72;     // 蓄满力时长
+      const COYOTE_TIME = 0.14;         // 宽松的边缘土狼时间
+      const STORAGE_KEY = 'sheep_unicycle_3d_best_v3';
 
-      // 偏好减弱动态效果检测
+      // 四大地貌主题色板与文案
+      const BIOMES = {
+        meadow: {
+          name: '阳光牧场',
+          skyTop: '#5fb8ee', skyMid: '#b8e6fa', skyBot: '#fff3d4',
+          groundNear: '#4d963f', groundFar: '#88cc70',
+          hillColor: '#88c5ac',
+          grassA: '#62b14d', grassB: '#56a543',
+          roadEdge: '#9c6e40', roadA: '#d7aa73', roadB: '#cca06a',
+          cliffTop: '#71bc58', cliffSide: '#538e42',
+          postColor: '#8b5e34', treeCrown: '#3f8a34', treeTop: '#5cb647'
+        },
+        mountain: {
+          name: '起伏山地',
+          skyTop: '#5d98cb', skyMid: '#b8d7eb', skyBot: '#f0f5fa',
+          groundNear: '#587860', groundFar: '#8da997',
+          hillColor: '#7a94a8',
+          grassA: '#6c9170', grassB: '#608564',
+          roadEdge: '#6e6a64', roadA: '#b9b2a7', roadB: '#aca498',
+          cliffTop: '#81978c', cliffSide: '#5c6b66',
+          postColor: '#6b5645', treeCrown: '#2f6548', treeTop: '#42845e'
+        },
+        valley: {
+          name: '青翠谷地',
+          skyTop: '#58b3bf', skyMid: '#b3e3df', skyBot: '#e8f7ea',
+          groundNear: '#3b8267', groundFar: '#7abfa0',
+          hillColor: '#63a895',
+          grassA: '#4ca27f', grassB: '#429473',
+          roadEdge: '#7d684c', roadA: '#cab087', roadB: '#bda37a',
+          cliffTop: '#57ad7f', cliffSide: '#3a7860',
+          postColor: '#755436', treeCrown: '#2e7c58', treeTop: '#47a377'
+        },
+        plateau: {
+          name: '暖阳高原',
+          skyTop: '#64a6df', skyMid: '#d4e2e8', skyBot: '#ffebc2',
+          groundNear: '#a58c44', groundFar: '#dbc26d',
+          hillColor: '#c9a679',
+          grassA: '#c9ab4e', grassB: '#bda043',
+          roadEdge: '#8c4c2f', roadA: '#d4865b', roadB: '#c97b51',
+          cliffTop: '#d3ae57', cliffSide: '#a06a3b',
+          postColor: '#734224', treeCrown: '#7b8c3b', treeTop: '#9cb04c'
+        }
+      };
+
       const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       let prefersReducedMotion = reducedMotionQuery.matches;
       if (reducedMotionQuery.addEventListener) {
@@ -929,7 +999,7 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(best)); } catch {}
       }
 
-      // ==================== 纯 Web Audio 合成音效 ====================
+      // ==================== Web Audio 轻松音效 ====================
       const AudioEngine = (() => {
         let ctx = null;
         let enabled = true;
@@ -960,9 +1030,9 @@
           const osc = ac.createOscillator();
           const gain = ac.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(185, ac.currentTime);
+          osc.frequency.setValueAtTime(200, ac.currentTime);
           gain.gain.setValueAtTime(0.001, ac.currentTime);
-          gain.gain.linearRampToValueAtTime(0.055, ac.currentTime + 0.05);
+          gain.gain.linearRampToValueAtTime(0.048, ac.currentTime + 0.05);
           osc.connect(gain).connect(ac.destination);
           osc.start();
           chargeOsc = osc;
@@ -971,9 +1041,7 @@
 
         function updateCharge(r) {
           if (!chargeOsc || !ctx) return;
-          const now = ctx.currentTime;
-          const freq = 185 + r * 380 + (r >= 0.99 ? Math.sin(now * 34) * 22 : 0);
-          chargeOsc.frequency.setTargetAtTime(freq, now, 0.025);
+          chargeOsc.frequency.setTargetAtTime(200 + r * 320, ctx.currentTime, 0.03);
         }
 
         function stopCharge() {
@@ -989,7 +1057,7 @@
           chargeGain = null;
         }
 
-        function playBleat(vol = 0.075, freq = 520, dur = 0.22) {
+        function playBleat(vol = 0.065, freq = 540, dur = 0.2) {
           const ac = ensureCtx();
           if (!ac) return;
           const now = ac.currentTime;
@@ -1001,25 +1069,19 @@
 
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.linearRampToValueAtTime(freq * 0.9, now + dur);
-
-          lfo.frequency.setValueAtTime(24, now);
-          lfoGain.gain.setValueAtTime(18, now);
+          osc.frequency.linearRampToValueAtTime(freq * 0.92, now + dur);
+          lfo.frequency.setValueAtTime(22, now);
+          lfoGain.gain.setValueAtTime(14, now);
           lfo.connect(lfoGain).connect(osc.frequency);
-
           filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(1260, now);
+          filter.frequency.setValueAtTime(1250, now);
           filter.Q.setValueAtTime(2.5, now);
-
           gain.gain.setValueAtTime(0.001, now);
           gain.gain.linearRampToValueAtTime(vol, now + 0.025);
           gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
           osc.connect(filter).connect(gain).connect(ac.destination);
-          osc.start(now);
-          lfo.start(now);
-          osc.stop(now + dur + 0.02);
-          lfo.stop(now + dur + 0.02);
+          osc.start(now); lfo.start(now);
+          osc.stop(now + dur + 0.02); lfo.stop(now + dur + 0.02);
         }
 
         function playJump(power) {
@@ -1030,15 +1092,14 @@
           const osc = ac.createOscillator();
           const gain = ac.createGain();
           osc.type = 'sine';
-          const b = 230 + power * 150;
+          const b = 235 + power * 140;
           osc.frequency.setValueAtTime(b, now);
-          osc.frequency.exponentialRampToValueAtTime(b * 2.2, now + 0.14);
-          gain.gain.setValueAtTime(0.11, now);
+          osc.frequency.exponentialRampToValueAtTime(b * 2.15, now + 0.14);
+          gain.gain.setValueAtTime(0.1, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
           osc.connect(gain).connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.2);
-          if (power > 0.62) playBleat(0.055, 580, 0.16);
+          osc.start(now); osc.stop(now + 0.2);
+          if (power > 0.65) playBleat(0.05, 580, 0.16);
         }
 
         function playLand(intensity) {
@@ -1048,13 +1109,12 @@
           const osc = ac.createOscillator();
           const gain = ac.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(135, now);
-          osc.frequency.exponentialRampToValueAtTime(46, now + 0.11);
-          gain.gain.setValueAtTime(clamp(0.08 + intensity * 0.1, 0.06, 0.2), now);
+          osc.frequency.setValueAtTime(130, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.1);
+          gain.gain.setValueAtTime(clamp(0.06 + intensity * 0.08, 0.05, 0.16), now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
           osc.connect(gain).connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.14);
+          osc.start(now); osc.stop(now + 0.13);
         }
 
         function playClear() {
@@ -1066,53 +1126,43 @@
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(660, now);
           osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-          gain.gain.setValueAtTime(0.065, now);
+          gain.gain.setValueAtTime(0.06, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
           osc.connect(gain).connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        }
+
+        function playBiomeChange() {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [523.25, 659.25, 783.99].forEach((f, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.07;
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.055, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+            osc.connect(gain).connect(ac.destination);
+            osc.start(t); osc.stop(t + 0.26);
+          });
         }
 
         function playWarn() {
           const ac = ensureCtx();
           if (!ac) return;
           const now = ac.currentTime;
-          if (now - lastWarn < 0.26) return;
+          if (now - lastWarn < 0.36) return;
           lastWarn = now;
           const osc = ac.createOscillator();
           const gain = ac.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(390, now);
-          gain.gain.setValueAtTime(0.025, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(360, now);
+          gain.gain.setValueAtTime(0.026, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
           osc.connect(gain).connect(ac.destination);
-          osc.start(now);
-          osc.stop(now + 0.075);
-        }
-
-        function playWindGust() {
-          const ac = ensureCtx();
-          if (!ac) return;
-          const now = ac.currentTime;
-          const bufLen = Math.floor(ac.sampleRate * 0.42);
-          const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < bufLen; i++) {
-            const env = Math.sin((i / bufLen) * Math.PI);
-            data[i] = (Math.random() * 2 - 1) * env;
-          }
-          const src = ac.createBufferSource();
-          src.buffer = buf;
-          const filter = ac.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(420, now);
-          filter.frequency.exponentialRampToValueAtTime(880, now + 0.25);
-          filter.Q.setValueAtTime(2.2, now);
-          const gain = ac.createGain();
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          src.connect(filter).connect(gain).connect(ac.destination);
-          src.start(now);
+          osc.start(now); osc.stop(now + 0.085);
         }
 
         function playFail(kind) {
@@ -1121,36 +1171,33 @@
           if (!ac) return;
           const now = ac.currentTime;
           if (kind === 'water') {
-            const bufLen = Math.floor(ac.sampleRate * 0.34);
+            const bufLen = Math.floor(ac.sampleRate * 0.3);
             const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
             const data = buf.getChannelData(0);
-            for (let i = 0; i < bufLen; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.14));
-            }
+            for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ac.sampleRate * 0.13));
             const src = ac.createBufferSource();
             src.buffer = buf;
             const filter = ac.createBiquadFilter();
             filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(1020, now);
-            filter.frequency.exponentialRampToValueAtTime(200, now + 0.32);
+            filter.frequency.setValueAtTime(980, now);
+            filter.frequency.exponentialRampToValueAtTime(220, now + 0.28);
             const gain = ac.createGain();
-            gain.gain.setValueAtTime(0.24, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
             src.connect(filter).connect(gain).connect(ac.destination);
             src.start(now);
           } else {
             const osc = ac.createOscillator();
             const gain = ac.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(340, now);
-            osc.frequency.exponentialRampToValueAtTime(82, now + 0.32);
-            gain.gain.setValueAtTime(0.09, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(95, now + 0.3);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
             osc.connect(gain).connect(ac.destination);
-            osc.start(now);
-            osc.stop(now + 0.36);
+            osc.start(now); osc.stop(now + 0.34);
           }
-          playBleat(0.095, 420, 0.32);
+          playBleat(0.075, 440, 0.28);
         }
 
         return {
@@ -1163,13 +1210,13 @@
           playJump,
           playLand,
           playClear,
+          playBiomeChange,
           playWarn,
-          playWindGust,
           playFail
         };
       })();
 
-      // ==================== 多点触控与陀螺仪输入 ====================
+      // ==================== 三合一顺手输入控制器（单指微拖 + 双按钮 + 防抖稳手陀螺仪） ====================
       const Input = {
         leftPtrs: new Set(),
         rightPtrs: new Set(),
@@ -1177,25 +1224,37 @@
         keyRight: false,
         keyCharge: false,
         chargePtrId: null,
+        chargeStartX: 0,
+        dragSteer: 0,           // 按住蓄力同时左右滑动的微调指令 [-1, 1]
         gyroEnabled: false,
         gyroHasData: false,
         gyroZero: null,
         gyroRawTilt: 0,
         gyroSmoothTilt: 0,
         gyroTimer: null,
+        gyroDampTimer: 0,       // 松手起跳后的短暂防抖抑制窗口（秒）
 
         get leftActive() { return this.leftPtrs.size > 0 || this.keyLeft; },
         get rightActive() { return this.rightPtrs.size > 0 || this.keyRight; },
         get chargeHeld() { return this.chargePtrId !== null || this.keyCharge; },
 
-        // 返回平衡操控指令 [-1, 1]：-1 往左扶（减小 angle），+1 往右扶（增大 angle）
+        // 统一平衡输入：按钮优先级最高 → 单指微拖 → 防抖稳手陀螺仪
         getBalanceCommand() {
           let btn = 0;
           if (this.leftActive) btn -= 1;
           if (this.rightActive) btn += 1;
-          if (btn !== 0) return btn;
-          if (this.gyroEnabled && this.gyroHasData) return this.gyroSmoothTilt;
-          return 0;
+          if (btn !== 0) return { val: btn, source: 'button' };
+
+          if (this.chargePtrId !== null && Math.abs(this.dragSteer) > 0.08) {
+            return { val: this.dragSteer, source: 'drag' };
+          }
+
+          if (this.gyroEnabled && this.gyroHasData) {
+            // 蓄力时和松手起跳瞬间自动降敏护稳，解决“一按/一抬手手机就晃翻车”
+            const dampFactor = (this.chargeHeld || this.gyroDampTimer > 0) ? 0.28 : 0.78;
+            return { val: this.gyroSmoothTilt * dampFactor, source: 'gyro', damped: dampFactor < 0.5 };
+          }
+          return { val: 0, source: 'none' };
         },
 
         clear() {
@@ -1205,69 +1264,132 @@
           this.keyRight = false;
           this.keyCharge = false;
           this.chargePtrId = null;
+          this.dragSteer = 0;
+          this.gyroDampTimer = 0;
         }
       };
 
-      // ==================== 纵向道路、障碍物与两侧牧场道具生成器 ====================
+      // ==================== 多地貌 3D 地形与温和关卡生成器 ====================
       const World = {
-        segments: [],   // { z0, z1, kind: 'road' | 'puddle' | 'gap' | 'bridge', halfW }
-        obstacles: [],  // { kind: 'fence' | 'fenceHigh' | 'hay', z, depth, h, cleared }
-        props: [],      // 道路两侧滚动景观：{ side, xOff, z, kind: 'post'|'tree'|'flower'|'haySide' }
+        segments: [],     // { z0, z1, kind, halfW, elev0, elev1, biome, cleared }
+        obstacles: [],    // { kind, z, depth, h, cleared, narrow }
+        props: [],        // 两侧树木、岩石、野花、木桩
         nextZ: 0,
         nextPropZ: 0,
         patternCount: 0,
-        lastKind: 'road',
+        currentBiome: 'meadow',
+        currentElev: 0,
+        biomeSpanLeft: 65,
         flatOnly: true,
 
         reset(flatOnly = false) {
           this.flatOnly = flatOnly;
-          this.segments = [{ z0: -6, z1: flatOnly ? 48 : 13, kind: 'road', halfW: ROAD_HALF_W }];
+          this.currentBiome = 'meadow';
+          this.currentElev = 0;
+          this.biomeSpanLeft = 58;
+          this.segments = [{
+            z0: -6, z1: flatOnly ? 52 : 16,
+            kind: 'road', halfW: ROAD_HALF_W,
+            elev0: 0, elev1: 0, biome: 'meadow'
+          }];
           this.obstacles = [];
           this.props = [];
-          this.nextZ = flatOnly ? 48 : 13;
+          this.nextZ = flatOnly ? 52 : 16;
           this.nextPropZ = 1;
           this.patternCount = 0;
-          this.lastKind = 'road';
-          this.extend(flatOnly ? 48 : 60);
+          this.extend(flatOnly ? 52 : 66);
         },
 
-        // 难度随距离快速拉升（0 → 1 大约在 280m 达到满强度）
         getDifficulty(z) {
-          return clamp(z / 280, 0, 1);
+          return clamp(z / 420, 0, 1);
         },
 
+        // 轻松明快的速度曲线（4.2 → 6.8 m/s）
         getTargetSpeed(z) {
-          const d = this.getDifficulty(z);
-          return lerp(5.4, 9.6, d);
+          return lerp(4.2, 6.8, this.getDifficulty(z));
+        },
+
+        // 在指定 z 坐标计算道路连续海拔高度与切线斜率
+        sampleRoad(z) {
+          for (let i = 0; i < this.segments.length; i++) {
+            const s = this.segments[i];
+            if (z >= s.z0 && z <= s.z1) {
+              const len = Math.max(0.01, s.z1 - s.z0);
+              const t = clamp((z - s.z0) / len, 0, 1);
+              // 余弦缓入缓出坡道，上山下谷完全丝滑无棱角
+              const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+              const elev = lerp(s.elev0, s.elev1, ease);
+              const slope = (s.elev1 - s.elev0) * (Math.PI / (2 * len)) * Math.sin(Math.PI * t);
+              return { seg: s, kind: s.kind, halfW: s.halfW, elev, slope, biome: s.biome };
+            }
+          }
+          return {
+            seg: null, kind: 'road', halfW: ROAD_HALF_W,
+            elev: this.currentElev, slope: 0, biome: this.currentBiome
+          };
+        },
+
+        pickNextBiome() {
+          const order = ['meadow', 'mountain', 'valley', 'plateau'];
+          const others = order.filter((b) => b !== this.currentBiome);
+          this.currentBiome = others[Math.floor(Math.random() * others.length)];
+          this.biomeSpanLeft = 58 + Math.random() * 26;
+        },
+
+        addSegment(len, kind, halfW, targetElev) {
+          const e0 = this.currentElev;
+          const e1 = targetElev !== undefined ? targetElev : e0;
+          const s = {
+            z0: this.nextZ, z1: this.nextZ + len,
+            kind, halfW, elev0: e0, elev1: e1,
+            biome: this.currentBiome, cleared: false
+          };
+          this.segments.push(s);
+          this.nextZ += len;
+          this.currentElev = e1;
+          this.biomeSpanLeft -= len;
+          if (!this.flatOnly && this.biomeSpanLeft <= 0 && kind === 'road') {
+            this.pickNextBiome();
+          }
         },
 
         extend(targetZ) {
           while (this.nextZ < targetZ) {
             if (this.flatOnly) {
-              this.segments.push({ z0: this.nextZ, z1: this.nextZ + 20, kind: 'road', halfW: ROAD_HALF_W });
-              this.nextZ += 20;
+              // 封面待机也呈现温柔的山坡起伏，一打开就能感受到纵深层次
+              const waveElev = Math.sin(this.nextZ * 0.06) * 0.65;
+              this.addSegment(12, 'road', ROAD_HALF_W, waveElev);
             } else {
               this.addNextPattern();
             }
           }
-          // 两侧持续生成牧场木桩、草花、圆树
           while (this.nextPropZ < targetZ) {
             const z = this.nextPropZ;
-            const seg = this.sampleRoad(z);
-            const baseSide = seg.kind === 'bridge' ? 2.55 : seg.halfW + 0.55;
+            const info = this.sampleRoad(z);
+            const isValley = info.biome === 'valley';
+            const baseSide = info.kind === 'bridge' ? 2.65 : info.halfW + 0.62;
             for (const side of [-1, 1]) {
-              // 路边木桩标杆
-              this.props.push({ side, xOff: side * (baseSide + 0.12), z, kind: 'post' });
-              if (Math.random() < 0.58) {
+              if (info.kind !== 'gap') {
                 this.props.push({
-                  side,
-                  xOff: side * (baseSide + 0.85 + Math.random() * 2.2),
-                  z: z + Math.random() * 0.9,
-                  kind: Math.random() < 0.42 ? 'tree' : (Math.random() < 0.65 ? 'flower' : 'haySide')
+                  side, xOff: side * (baseSide + 0.1), z,
+                  elev: info.elev, biome: info.biome, kind: 'post'
+                });
+              }
+              if (Math.random() < (isValley ? 0.42 : 0.62)) {
+                const extra = isValley ? 1.05 + Math.random() * 0.9 : 0.95 + Math.random() * 2.2;
+                const kind = info.biome === 'mountain'
+                  ? (Math.random() < 0.6 ? 'pine' : 'rock')
+                  : (info.biome === 'plateau'
+                    ? (Math.random() < 0.5 ? 'haySide' : 'bush')
+                    : (Math.random() < 0.45 ? 'tree' : 'flower'));
+                this.props.push({
+                  side, xOff: side * (baseSide + extra), z: z + Math.random() * 0.8,
+                  elev: info.elev + (isValley ? 1.25 : 0),
+                  biome: info.biome, kind
                 });
               }
             }
-            this.nextPropZ += 2.2;
+            this.nextPropZ += 2.6;
           }
         },
 
@@ -1277,113 +1399,73 @@
           this.props = this.props.filter((p) => p.z > minZ);
         },
 
-        addRoad(len) {
-          this.segments.push({ z0: this.nextZ, z1: this.nextZ + len, kind: 'road', halfW: ROAD_HALF_W });
-          this.nextZ += len;
-        },
-
         addNextPattern() {
-          const z = this.nextZ;
-          const diff = this.getDifficulty(z);
-          const estVz = this.getTargetSpeed(z);
-          // 满蓄力跳跃时的安全水平跨距估算（确保 100% 物理可解）
-          const maxJump = (estVz + 2.5) * 0.84;
+          const diff = this.getDifficulty(this.nextZ);
+          const estVz = this.getTargetSpeed(this.nextZ);
+          const maxJump = (estVz + 2.2) * 0.88;
           this.patternCount += 1;
 
-          let kind;
-          if (this.patternCount === 1) kind = 'fence';
-          else if (this.patternCount === 2) kind = 'puddle';
-          else if (this.patternCount === 3) kind = 'hay';
-          else if (this.patternCount === 4) kind = 'bridge';
-          else {
-            const pool = ['fence', 'fenceHigh', 'hay', 'puddle', 'gap', 'bridge', 'comboFencePuddle', 'comboDoubleFence'];
-            if (diff > 0.22) pool.push('comboHayGap', 'bridgeFence', 'gap');
-            do {
-              kind = pool[Math.floor(Math.random() * pool.length)];
-            } while (kind === this.lastKind && Math.random() < 0.72);
-          }
-          this.lastKind = kind;
+          // 根据当前地貌自动安排特色地形与障碍，节奏轻松舒展
+          let baseElev = 0;
+          if (this.currentBiome === 'mountain') baseElev = 2.0 + Math.sin(this.patternCount * 1.1) * 1.0;
+          else if (this.currentBiome === 'valley') baseElev = -1.6 + Math.sin(this.patternCount * 0.9) * 0.45;
+          else if (this.currentBiome === 'plateau') baseElev = 1.3;
+          else baseElev = Math.sin(this.patternCount * 0.7) * 0.55;
 
-          // 高难度紧凑前置距离（仍保证玩家看得见并有起跳蓄力时间）
-          const lead = lerp(5.2, 3.6, diff) + Math.random() * 1.4;
+          const pool = ['gentleSlope', 'fence', 'puddle', 'hay', 'bridge', 'hillJump'];
+          if (this.currentBiome === 'mountain') pool.push('hillJump', 'hillJump', 'gap');
+          if (this.currentBiome === 'valley') pool.push('puddle', 'bridge', 'gentleSlope');
+          if (this.currentBiome === 'plateau') pool.push('hay', 'gap', 'gentleSlope');
 
-          if (kind === 'fence') {
-            this.addRoad(lead);
-            this.obstacles.push({ kind: 'fence', z: this.nextZ, depth: 0.24, h: 0.84, cleared: false });
-            this.addRoad(lerp(5.2, 3.4, diff));
-          } else if (kind === 'fenceHigh') {
-            this.addRoad(lead + 0.4);
-            this.obstacles.push({ kind: 'fenceHigh', z: this.nextZ, depth: 0.28, h: 1.18, cleared: false });
-            this.addRoad(lerp(5.6, 3.8, diff));
+          const kind = this.patternCount === 1 ? 'fence'
+            : (this.patternCount === 2 ? 'gentleSlope'
+              : (this.patternCount === 3 ? 'puddle'
+                : pool[Math.floor(Math.random() * pool.length)]));
+
+          // 宽松前置缓冲，确保永远有从容起跳时间
+          const lead = lerp(6.8, 4.9, diff);
+
+          if (kind === 'gentleSlope') {
+            // 丝滑起伏坡道（山地攀爬 / 下谷俯冲！）
+            this.addSegment(12, 'road', ROAD_HALF_W, clamp(baseElev, -2.1, 3.0));
+            this.addSegment(10, 'road', ROAD_HALF_W, clamp(baseElev - (Math.random() < 0.5 ? 1.1 : -0.8), -2.1, 3.0));
+          } else if (kind === 'hillJump') {
+            // 上坡 + 山顶一道矮栅栏，借坡飞跃超爽！
+            const peak = clamp(baseElev + 1.0, -0.5, 3.1);
+            this.addSegment(9.5, 'road', ROAD_HALF_W, peak);
+            this.obstacles.push({ kind: 'fence', z: this.nextZ, depth: 0.24, h: 0.72, cleared: false });
+            this.addSegment(10.5, 'road', ROAD_HALF_W, clamp(peak - 1.2, -1.5, 2.5));
+          } else if (kind === 'fence') {
+            this.addSegment(lead, 'road', ROAD_HALF_W, baseElev);
+            this.obstacles.push({ kind: 'fence', z: this.nextZ, depth: 0.24, h: 0.72, cleared: false });
+            this.addSegment(lerp(7.0, 5.2, diff), 'road', ROAD_HALF_W, baseElev);
           } else if (kind === 'hay') {
-            this.addRoad(lead + 0.5);
-            this.obstacles.push({ kind: 'hay', z: this.nextZ, depth: 0.96, h: lerp(0.95, 1.16, diff), cleared: false });
-            this.addRoad(lerp(5.8, 4.0, diff));
+            this.addSegment(lead, 'road', ROAD_HALF_W, baseElev);
+            this.obstacles.push({ kind: 'hay', z: this.nextZ, depth: 0.86, h: 0.84, cleared: false });
+            this.addSegment(lerp(7.2, 5.5, diff), 'road', ROAD_HALF_W, baseElev);
           } else if (kind === 'puddle') {
-            this.addRoad(lead);
-            const len = clamp(maxJump * lerp(0.42, 0.65, diff * 0.8 + Math.random() * 0.22), 2.3, 5.4);
-            this.segments.push({ z0: this.nextZ, z1: this.nextZ + len, kind: 'puddle', halfW: ROAD_HALF_W, cleared: false });
-            this.nextZ += len;
-            this.addRoad(lerp(5.0, 3.4, diff));
+            this.addSegment(lead, 'road', ROAD_HALF_W, baseElev);
+            const len = clamp(maxJump * lerp(0.32, 0.48, diff * 0.7 + Math.random() * 0.3), 1.9, 3.8);
+            this.addSegment(len, 'puddle', ROAD_HALF_W, baseElev);
+            this.addSegment(lerp(6.8, 5.0, diff), 'road', ROAD_HALF_W, baseElev);
           } else if (kind === 'gap') {
-            this.addRoad(lead + 0.6);
-            const len = clamp(maxJump * lerp(0.46, 0.70, diff * 0.85 + Math.random() * 0.18), 2.6, 5.8);
-            this.segments.push({ z0: this.nextZ, z1: this.nextZ + len, kind: 'gap', halfW: ROAD_HALF_W, cleared: false });
-            this.nextZ += len;
-            this.addRoad(lerp(5.6, 3.8, diff));
+            this.addSegment(lead, 'road', ROAD_HALF_W, baseElev);
+            const len = clamp(maxJump * lerp(0.34, 0.52, diff * 0.7 + Math.random() * 0.3), 2.1, 4.1);
+            this.addSegment(len, 'gap', ROAD_HALF_W, baseElev);
+            this.addSegment(lerp(7.2, 5.2, diff), 'road', ROAD_HALF_W, baseElev);
           } else if (kind === 'bridge') {
-            this.addRoad(lead - 0.4);
-            const len = lerp(9.5, 15.5, diff) + Math.random() * 3;
-            this.segments.push({ z0: this.nextZ, z1: this.nextZ + len, kind: 'bridge', halfW: BRIDGE_HALF_W });
-            this.nextZ += len;
-            this.addRoad(lerp(4.4, 3.1, diff));
-          } else if (kind === 'bridgeFence') {
-            this.addRoad(lead - 0.2);
-            const bz0 = this.nextZ;
-            const len = lerp(11.5, 16.0, diff);
-            this.segments.push({ z0: bz0, z1: bz0 + len, kind: 'bridge', halfW: BRIDGE_HALF_W });
-            this.obstacles.push({ kind: 'fence', z: bz0 + len * 0.55, depth: 0.24, h: 0.82, cleared: false, narrow: true });
-            this.nextZ += len;
-            this.addRoad(lerp(4.6, 3.2, diff));
-          } else if (kind === 'comboDoubleFence') {
-            this.addRoad(lead);
-            this.obstacles.push({ kind: 'fence', z: this.nextZ, depth: 0.24, h: 0.84, cleared: false });
-            this.addRoad(lerp(4.9, 3.6, diff));
-            this.obstacles.push({ kind: 'fence', z: this.nextZ, depth: 0.24, h: 0.96, cleared: false });
-            this.addRoad(lerp(5.4, 3.6, diff));
-          } else if (kind === 'comboFencePuddle') {
-            this.addRoad(lead);
-            this.obstacles.push({ kind: 'fence', z: this.nextZ, depth: 0.24, h: 0.82, cleared: false });
-            this.addRoad(lerp(4.8, 3.7, diff));
-            const len = clamp(maxJump * lerp(0.42, 0.58, diff), 2.3, 4.6);
-            this.segments.push({ z0: this.nextZ, z1: this.nextZ + len, kind: 'puddle', halfW: ROAD_HALF_W, cleared: false });
-            this.nextZ += len;
-            this.addRoad(lerp(5.4, 3.8, diff));
-          } else if (kind === 'comboHayGap') {
-            this.addRoad(lead + 0.4);
-            this.obstacles.push({ kind: 'hay', z: this.nextZ, depth: 0.92, h: 0.98, cleared: false });
-            this.addRoad(lerp(5.3, 4.0, diff));
-            const len = clamp(maxJump * lerp(0.45, 0.62, diff), 2.5, 4.9);
-            this.segments.push({ z0: this.nextZ, z1: this.nextZ + len, kind: 'gap', halfW: ROAD_HALF_W, cleared: false });
-            this.nextZ += len;
-            this.addRoad(lerp(5.6, 4.0, diff));
+            this.addSegment(lead - 1, 'road', ROAD_HALF_W, baseElev);
+            this.addSegment(lerp(10, 14, diff), 'bridge', BRIDGE_HALF_W, baseElev);
+            this.addSegment(lerp(6.4, 4.8, diff), 'road', ROAD_HALF_W, baseElev);
           }
-        },
-
-        sampleRoad(z) {
-          for (let i = 0; i < this.segments.length; i++) {
-            const s = this.segments[i];
-            if (z >= s.z0 && z <= s.z1) return s;
-          }
-          return { z0: z, z1: z + 10, kind: 'road', halfW: ROAD_HALF_W };
         }
       };
 
-      // ==================== 粒子与飘字（3D 坐标投射到屏幕） ====================
+      // ==================== 粒子、飘字与围巾物理 ====================
       const FX = {
         particles: [],
         texts: [],
-        scarf: [], // 小羊身后飘动围巾的局部相对偏移链
+        scarf: [],
         shake: 0,
 
         reset() {
@@ -1394,17 +1476,17 @@
           for (let i = 0; i < 6; i++) this.scarf.push({ x: 0, y: 0 });
         },
 
-        spawnBurst3D(x, y, z, count, colors, speed = 2.6, up = 2.8, size = 4.5, life = 0.55) {
+        spawnBurst3D(x, y, z, count, colors, speed = 2.4, up = 2.5, size = 4.2, life = 0.5) {
           if (prefersReducedMotion) count = Math.ceil(count * 0.45);
           for (let i = 0; i < count; i++) {
             const ang = Math.random() * Math.PI * 2;
-            const sp = speed * (0.4 + Math.random() * 0.8);
+            const sp = speed * (0.4 + Math.random() * 0.75);
             this.particles.push({
               x, y, z,
               vx: Math.cos(ang) * sp,
               vy: up * (0.5 + Math.random() * 0.7),
-              vz: Math.sin(ang) * sp * 0.7,
-              r: size * (0.6 + Math.random() * 0.65),
+              vz: Math.sin(ang) * sp * 0.6,
+              r: size * (0.6 + Math.random() * 0.6),
               color: colors[i % colors.length],
               life: life * (0.75 + Math.random() * 0.45),
               maxLife: life
@@ -1413,16 +1495,16 @@
         },
 
         spawnNotice(text, color = '#2f7f29') {
-          this.texts.push({ text, color, life: 0.75, maxLife: 0.75 });
+          this.texts.push({ text, color, life: 0.9, maxLife: 0.9 });
         },
 
         update(dt, windForce, angle, time) {
-          this.shake = Math.max(0, this.shake - dt * 32);
+          this.shake = Math.max(0, this.shake - dt * 28);
           for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.life -= dt;
             if (p.life <= 0) { this.particles.splice(i, 1); continue; }
-            p.vy -= 11.5 * dt;
+            p.vy -= 10.5 * dt;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.z += p.vz * dt;
@@ -1432,76 +1514,62 @@
             t.life -= dt;
             if (t.life <= 0) this.texts.splice(i, 1);
           }
-          // 围巾根据侧风与车体倾角在屏幕空间柔顺摆动
           for (let i = 0; i < this.scarf.length; i++) {
-            const targetX = (windForce * 14 - angle * 22) * (i / 5) + Math.sin(time * 13 + i * 0.9) * (2.5 + i * 1.4);
-            const targetY = i * 4.2 + Math.cos(time * 11 + i * 0.7) * 2.2;
-            this.scarf[i].x = lerp(this.scarf[i].x, targetX, dt * 11);
-            this.scarf[i].y = lerp(this.scarf[i].y, targetY, dt * 11);
+            const targetX = (windForce * 12 - angle * 18) * (i / 5) + Math.sin(time * 10 + i * 0.9) * (2 + i * 1.1);
+            const targetY = i * 4.2 + Math.cos(time * 9 + i * 0.7) * 2;
+            this.scarf[i].x = lerp(this.scarf[i].x, targetX, dt * 10);
+            this.scarf[i].y = lerp(this.scarf[i].y, targetY, dt * 10);
           }
         }
       };
 
-      // ==================== 玩家（背影主视角小羊独轮车） ====================
+      // ==================== 玩家状态 ====================
       const Player = {
-        x: 0,           // 道路横向偏移
-        y: 0,           // 离地高度（m）
-        z: 0,           // 向前距离（m）
+        x: 0,
+        y: 0,           // 相对当前路面海拔的离地高度（m）
+        groundY: 0,     // 脚下路面海拔（m）
+        camElev: 0,     // 摄像机平滑海拔跟随（m）
+        z: 0,
         vx: 0,
         vy: 0,
-        vz: 5.4,
-        angle: 0,       // 左右倾斜弧度（负=向左歪，正=向右歪）
+        vz: 4.2,
+        angle: 0,
         angVel: 0,
-        pedalPhase: 0,  // 脚踏板旋转相位
+        pedalPhase: 0,
         onGround: true,
         coyoteTimer: 0,
         charging: false,
         chargeTime: 0,
         chargeRatio: 0,
-        fullHoldTimer: 0,
         squashY: 1,
         squashVel: 0,
-        gustTimer: 1.9,
-        gustForce: 0,   // 持续侧风（正=吹向右，负=吹向左）
+        gustTimer: 4.2,
+        gustForce: 0,
         gustVisual: 0,
         jumpCount: 0,
-        fallSide: 0,
         dizzyAngle: 0,
+        lastBiome: 'meadow',
 
         reset() {
-          this.x = 0;
-          this.y = 0;
-          this.z = 0;
-          this.vx = 0;
-          this.vy = 0;
-          this.vz = 5.4;
-          this.angle = 0;
-          this.angVel = 0;
-          this.pedalPhase = 0;
-          this.onGround = true;
-          this.coyoteTimer = 0;
-          this.charging = false;
-          this.chargeTime = 0;
-          this.chargeRatio = 0;
-          this.fullHoldTimer = 0;
-          this.squashY = 1;
-          this.squashVel = 0;
-          this.gustTimer = 2.0;
-          this.gustForce = 0;
-          this.gustVisual = 0;
-          this.jumpCount = 0;
-          this.fallSide = 0;
-          this.dizzyAngle = 0;
+          this.x = 0; this.y = 0; this.groundY = 0; this.camElev = 0; this.z = 0;
+          this.vx = 0; this.vy = 0; this.vz = 4.2;
+          this.angle = 0; this.angVel = 0; this.pedalPhase = 0;
+          this.onGround = true; this.coyoteTimer = 0;
+          this.charging = false; this.chargeTime = 0; this.chargeRatio = 0;
+          this.squashY = 1; this.squashVel = 0;
+          this.gustTimer = 4.5; this.gustForce = 0; this.gustVisual = 0;
+          this.jumpCount = 0; this.dizzyAngle = 0;
+          this.lastBiome = 'meadow';
         },
 
-        // 与蓄力落点预测完全共用同一套起跳公式
+        // 起跳公式（与 3D 落点光圈共用）
         getJumpImpulse(ratio) {
           const r = clamp(ratio, 0, 1);
-          const eased = 0.25 + 0.75 * Math.pow(r, 0.92);
+          const eased = 0.28 + 0.72 * Math.pow(r, 0.9);
           const baseVz = World.getTargetSpeed(this.z);
           return {
-            vy: lerp(4.1, 7.65, eased),
-            vz: baseVz + lerp(0.5, 2.75, r)
+            vy: lerp(4.2, 7.25, eased),
+            vz: baseVz + lerp(0.5, 2.5, r)
           };
         },
 
@@ -1514,22 +1582,21 @@
           this.onGround = false;
           this.coyoteTimer = 0;
           this.jumpCount += 1;
-          this.squashY = 1.24;
+          this.squashY = 1.22;
           this.squashVel = 0;
-          // 高难度：起跳瞬间会给倾角一个小抖动，需空中保持平衡！
-          this.angVel += (Math.random() < 0.5 ? -1 : 1) * (0.28 + power * 0.36);
+          // 抬指瞬间开启 0.26s 陀螺仪防抖窗口，防止松手带晃手机造成翻车！
+          Input.gyroDampTimer = 0.26;
+          Input.dragSteer = 0;
 
-          FX.spawnBurst3D(this.x, 0.05, this.z, 10, ['#f1e0b8', '#78be58', '#d2b483'], 2.4, 2.6, 4.8, 0.48);
+          FX.spawnBurst3D(this.x, this.groundY + 0.05, this.z, 9, ['#f1e0b8', '#78be58', '#d2b483'], 2.1, 2.4, 4.4, 0.44);
           AudioEngine.playJump(power);
-
           this.chargeTime = 0;
           this.chargeRatio = 0;
-          this.fullHoldTimer = 0;
-          if (this.jumpCount >= 2) ui.jumpTipBadge.classList.add('is-faded');
+          if (this.jumpCount >= 3) ui.jumpTipBadge.classList.add('is-faded');
         }
       };
 
-      // ==================== UI 引用与全局状态 ====================
+      // ==================== UI 引用与状态 ====================
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const ui = {
@@ -1539,6 +1606,7 @@
         hudCleared: document.getElementById('hudCleared'),
         balanceMeter: document.getElementById('balanceMeter'),
         balanceLabel: document.getElementById('balanceLabel'),
+        biomeChip: document.getElementById('biomeChip'),
         balancePointer: document.getElementById('balancePointer'),
         windBadge: document.getElementById('windBadge'),
         gyroIndicator: document.getElementById('gyroIndicator'),
@@ -1572,7 +1640,7 @@
       };
 
       const State = {
-        mode: 'title', // title | playing | paused | gameover
+        mode: 'title',
         distM: 0,
         cleared: 0,
         best: loadBest(),
@@ -1603,21 +1671,21 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
-        State.W = w;
-        State.H = h;
-        State.dpr = dpr;
+        State.W = w; State.H = h; State.dpr = dpr;
       }
 
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
 
-      // ==================== 3D 透视投影函数 ====================
+      // ==================== 3D 投影（镜头平滑跟随海拔起伏！） ====================
       function getCamera() {
+        const roadInfo = World.sampleRoad(Player.z);
         return {
           x: Player.x * 0.42,
-          y: 3.05,
-          z: Player.z - 2.55,
-          horizonY: State.H * 0.24,
+          y: Player.camElev + 3.05,
+          z: Player.z - 2.65,
+          // 上坡时地平线略微下沉，下坡俯冲时抬高，坡感更逼真
+          horizonY: State.H * 0.255 + clamp(roadInfo.slope * 55, -26, 26),
           focal: State.W * 0.92
         };
       }
@@ -1629,12 +1697,11 @@
         return {
           sx: State.W * 0.5 + (wx - cam.x) * scale,
           sy: cam.horizonY + (cam.y - wy) * scale,
-          scale,
-          dz
+          scale, dz
         };
       }
 
-      // ==================== 陀螺仪授权与水平零点校准 ====================
+      // ==================== 稳手防抖陀螺仪 ====================
       function getOriAngle() {
         if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
           return window.screen.orientation.angle;
@@ -1653,14 +1720,21 @@
 
         Input.gyroHasData = true;
         if (Input.gyroZero === null) Input.gyroZero = raw;
+
         const delta = raw - Input.gyroZero;
+        // 慢速自动零点跟踪：小幅长期握持偏移时温和吸附，不易越玩越歪
+        if (!Input.chargeHeld && Math.abs(delta) < 6) {
+          Input.gyroZero = lerp(Input.gyroZero, raw, 0.004);
+        }
+
         Input.gyroRawTilt = delta;
-        const dead = 2.2;
+        // 更舒适的大死区 ±4° + ±28° 满舵，减少手抖误触
+        const dead = 4.0;
         let norm = 0;
         if (Math.abs(delta) > dead) {
-          norm = clamp((Math.sign(delta) * (Math.abs(delta) - dead)) / 18, -1, 1);
+          norm = clamp((Math.sign(delta) * (Math.abs(delta) - dead)) / 24, -1, 1);
         }
-        Input.gyroSmoothTilt = lerp(Input.gyroSmoothTilt, norm, 0.26);
+        Input.gyroSmoothTilt = lerp(Input.gyroSmoothTilt, norm, 0.16);
       }
 
       function syncGyroUI() {
@@ -1669,7 +1743,7 @@
         ui.gyroToggleBtn.setAttribute('aria-pressed', String(on));
         ui.titleGyroBtn.classList.toggle('is-active', on);
         ui.titleGyroBtn.setAttribute('aria-pressed', String(on));
-        ui.titleGyroBtn.textContent = on ? '陀螺仪已开启' : '启用陀螺仪';
+        ui.titleGyroBtn.textContent = on ? '稳手陀螺仪已开' : '稳手陀螺仪';
         ui.gyroIndicator.classList.toggle('is-visible', on && State.mode === 'playing');
       }
 
@@ -1686,18 +1760,18 @@
       async function toggleGyro() {
         if (Input.gyroEnabled) {
           disableGyro();
-          showToast('已切换回双按钮平衡模式');
+          showToast('已切换回按钮 / 单指微拖控平衡');
           return;
         }
         if (typeof window.DeviceOrientationEvent === 'undefined') {
-          showToast('当前设备不支持陀螺仪，请用底部左右按钮');
+          showToast('当前设备不支持陀螺仪，推荐直接按住屏幕左右微拖');
           return;
         }
         try {
           if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
             const res = await window.DeviceOrientationEvent.requestPermission();
             if (res !== 'granted') {
-              showToast('未授予运动传感器权限，请使用底部按钮');
+              showToast('未授予运动传感器权限，可直接使用按钮或按住微拖');
               return;
             }
           }
@@ -1711,39 +1785,32 @@
         Input.gyroSmoothTilt = 0;
         window.addEventListener('deviceorientation', onDeviceOrientation);
         syncGyroUI();
-        showToast('陀螺仪已开启！左右微倾手机拉回平衡');
+        showToast('稳手陀螺仪已开！蓄力与起跳瞬间会自动降敏防抖', 3200);
 
         clearTimeout(Input.gyroTimer);
         Input.gyroTimer = setTimeout(() => {
           if (Input.gyroEnabled && !Input.gyroHasData) {
             disableGyro();
-            showToast('未检测到陀螺仪信号，已保持双按钮模式');
+            showToast('未检测到陀螺仪信号，请用按钮或单指左右微拖');
           }
         }, 1800);
       }
 
-      // ==================== 多点触控与键盘绑定 ====================
+      // ==================== 事件绑定（按住屏幕左右滑动即可顺便控平衡！） ====================
       function bindSteer(el, side) {
         const ptrs = side === 'left' ? Input.leftPtrs : Input.rightPtrs;
         const sync = () => el.classList.toggle('is-pressed', side === 'left' ? Input.leftActive : Input.rightActive);
         el.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
+          e.preventDefault(); e.stopPropagation();
           AudioEngine.unlock();
           try { el.setPointerCapture(e.pointerId); } catch {}
-          ptrs.add(e.pointerId);
-          sync();
+          ptrs.add(e.pointerId); sync();
         });
-        const up = (e) => {
-          e.stopPropagation();
-          ptrs.delete(e.pointerId);
-          sync();
-        };
+        const up = (e) => { e.stopPropagation(); ptrs.delete(e.pointerId); sync(); };
         el.addEventListener('pointerup', up);
         el.addEventListener('pointercancel', up);
         el.addEventListener('lostpointercapture', up);
       }
-
       bindSteer(ui.btnLeft, 'left');
       bindSteer(ui.btnRight, 'right');
 
@@ -1753,46 +1820,49 @@
         AudioEngine.unlock();
         if (Input.chargePtrId === null) {
           Input.chargePtrId = e.pointerId;
+          Input.chargeStartX = e.clientX;
+          Input.dragSteer = 0;
           try { canvas.setPointerCapture(e.pointerId); } catch {}
         }
       });
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerId === Input.chargePtrId) {
+          // 手指按下蓄力时顺便左右微拖 65px 即为满舵，单手丝滑控平衡！
+          const dx = e.clientX - Input.chargeStartX;
+          const dead = 8;
+          Input.dragSteer = Math.abs(dx) <= dead ? 0 : clamp((Math.sign(dx) * (Math.abs(dx) - dead)) / 62, -1, 1);
+        }
+      });
       const releaseCharge = (e) => {
-        if (e.pointerId === Input.chargePtrId) Input.chargePtrId = null;
+        if (e.pointerId === Input.chargePtrId) {
+          Input.chargePtrId = null;
+          Input.dragSteer = 0;
+        }
       };
       canvas.addEventListener('pointerup', releaseCharge);
       canvas.addEventListener('pointercancel', releaseCharge);
       canvas.addEventListener('lostpointercapture', releaseCharge);
       window.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      // 保留基础键盘映射，方便开发测试
       window.addEventListener('keydown', (e) => {
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
         if (e.repeat && (e.code === 'Space' || e.code === 'KeyR' || e.code === 'KeyP')) return;
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-          Input.keyLeft = true; ui.btnLeft.classList.add('is-pressed');
-        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-          Input.keyRight = true; ui.btnRight.classList.add('is-pressed');
-        } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') { Input.keyLeft = true; ui.btnLeft.classList.add('is-pressed'); }
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') { Input.keyRight = true; ui.btnRight.classList.add('is-pressed'); }
+        else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
           if (State.mode === 'title' || State.mode === 'gameover') startGame();
           else if (State.mode === 'playing') { AudioEngine.unlock(); Input.keyCharge = true; }
         } else if (e.code === 'KeyP' || e.code === 'Escape') {
           if (State.mode === 'playing') pauseGame();
           else if (State.mode === 'paused') resumeGame();
-        } else if (e.code === 'KeyR' && State.mode !== 'title') {
-          startGame();
-        }
+        } else if (e.code === 'KeyR' && State.mode !== 'title') startGame();
       });
       window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-          Input.keyLeft = false; ui.btnLeft.classList.toggle('is-pressed', Input.leftActive);
-        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-          Input.keyRight = false; ui.btnRight.classList.toggle('is-pressed', Input.rightActive);
-        } else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
-          Input.keyCharge = false;
-        }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') { Input.keyLeft = false; ui.btnLeft.classList.toggle('is-pressed', Input.leftActive); }
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') { Input.keyRight = false; ui.btnRight.classList.toggle('is-pressed', Input.rightActive); }
+        else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') Input.keyCharge = false;
       });
 
-      // UI 按钮
       ui.startBtn.addEventListener('click', () => { AudioEngine.unlock(); startGame(); });
       ui.retryBtn.addEventListener('click', () => { AudioEngine.unlock(); startGame(); });
       ui.pauseRestartBtn.addEventListener('click', () => { AudioEngine.unlock(); startGame(); });
@@ -1817,7 +1887,6 @@
         ui.soundIconOff.toggleAttribute('hidden', next);
         if (next) AudioEngine.playClear();
       });
-
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && State.mode === 'playing') pauseGame();
       });
@@ -1833,10 +1902,7 @@
         World.reset(false);
         Player.reset();
         FX.reset();
-        State.mode = 'playing';
-        State.distM = 0;
-        State.cleared = 0;
-        State.failKind = 'balance';
+        State.mode = 'playing'; State.distM = 0; State.cleared = 0; State.failKind = 'balance';
 
         ui.titleOverlay.classList.add('is-hidden');
         ui.pauseOverlay.classList.add('is-hidden');
@@ -1888,26 +1954,22 @@
         if (State.mode !== 'playing') return;
         State.mode = 'gameover';
         State.failKind = kind;
-        Player.fallSide = Player.angle >= 0 ? 1 : -1;
         Input.clear();
         ui.btnLeft.classList.remove('is-pressed', 'is-hint');
         ui.btnRight.classList.remove('is-pressed', 'is-hint');
         ui.windBadge.classList.remove('is-show');
         AudioEngine.playFail(kind);
-        FX.shake = prefersReducedMotion ? 2 : 12;
+        FX.shake = prefersReducedMotion ? 2 : 9;
 
         if (kind === 'water') {
-          FX.spawnBurst3D(Player.x, 0.08, Player.z, 22, ['#7fd3fa', '#ffffff', '#3ea6de'], 3.2, 4.4, 6, 0.72);
+          FX.spawnBurst3D(Player.x, Player.groundY + 0.08, Player.z, 18, ['#7fd3fa', '#ffffff', '#3ea6de'], 3, 4.0, 5.5, 0.65);
         } else {
-          FX.spawnBurst3D(Player.x, Player.y + 0.9, Player.z, 16, ['#fffaf0', '#efe2c8', '#ffd978'], 2.8, 3.2, 6, 0.8);
+          FX.spawnBurst3D(Player.x, Player.groundY + Player.y + 0.85, Player.z, 14, ['#fffaf0', '#efe2c8', '#ffd978'], 2.4, 2.8, 5.5, 0.72);
         }
 
         const isNew = State.distM > State.best.dist || State.cleared > State.best.cleared;
         if (isNew) {
-          State.best = {
-            dist: Math.max(State.best.dist, State.distM),
-            cleared: Math.max(State.best.cleared, State.cleared)
-          };
+          State.best = { dist: Math.max(State.best.dist, State.distM), cleared: Math.max(State.best.cleared, State.cleared) };
           saveBest(State.best);
         }
 
@@ -1923,26 +1985,29 @@
 
         setTimeout(() => {
           if (State.mode === 'gameover') ui.gameOverOverlay.classList.remove('is-hidden');
-        }, 300);
+        }, 280);
       }
 
-      // ==================== 物理步进（高难度硬核版） ====================
+      // ==================== 物理步进（简化轻松 + 多地形坡度联动） ====================
       function stepSim(dt) {
         State.time += dt;
+        if (Input.gyroDampTimer > 0) Input.gyroDampTimer = Math.max(0, Input.gyroDampTimer - dt);
 
-        // 封面待机表演：小羊在竖屏土路上迎风稳稳前行
         if (State.mode === 'title') {
           Player.z += 2.6 * dt;
-          Player.angle = Math.sin(State.time * 2.2) * 0.14;
-          Player.pedalPhase += dt * 7.2;
-          World.extend(Player.z + 32);
+          const rInfo = World.sampleRoad(Player.z);
+          Player.groundY = rInfo.elev;
+          Player.camElev = lerp(Player.camElev, Player.groundY, dt * 4);
+          Player.angle = Math.sin(State.time * 1.9) * 0.1;
+          Player.pedalPhase += dt * 6.5;
+          World.extend(Player.z + 36);
           World.prune(Player.z - 8);
           FX.update(dt, 0, Player.angle, State.time);
           return;
         }
 
         if (State.mode === 'gameover') {
-          Player.dizzyAngle += dt * 5.8;
+          Player.dizzyAngle += dt * 5.2;
           FX.update(dt, 0, Player.angle, State.time);
           return;
         }
@@ -1950,170 +2015,161 @@
         if (State.mode !== 'playing') return;
 
         const diff = World.getDifficulty(Player.z);
-        const targetVz = World.getTargetSpeed(Player.z);
+        const road = World.sampleRoad(Player.z);
+        Player.groundY = road.elev;
+        Player.camElev = lerp(Player.camElev, Player.groundY, dt * 4.2);
 
-        // 1. 高频强侧风系统
+        // 地貌切换播报
+        if (road.biome !== Player.lastBiome) {
+          Player.lastBiome = road.biome;
+          const bName = BIOMES[road.biome].name;
+          FX.spawnNotice(`进入 · ${bName}`, '#2f6d52');
+          AudioEngine.playBiomeChange();
+        }
+
+        // 上坡微微降速积蓄感，下坡顺畅轻快加速！
+        const baseVz = World.getTargetSpeed(Player.z) - clamp(road.slope * 2.2, -1.0, 0.9);
+
+        // 1. 温柔微风（仅在 30m 后偶尔轻吹，绝不突变坑人）
         Player.gustTimer -= dt;
         if (Player.gustTimer <= 0) {
-          Player.gustTimer = lerp(2.8, 1.45, diff) + Math.random() * 1.1;
-          const dir = Math.random() < 0.5 ? -1 : 1;
-          const mag = lerp(1.65, 3.15, diff) * dir;
-          Player.gustForce = mag;
-          Player.gustVisual = 1.0 * dir;
-          AudioEngine.playWindGust();
-          ui.windBadge.textContent = dir > 0 ? '强侧风 →' : '← 强侧风';
-          ui.windBadge.classList.add('is-show');
+          Player.gustTimer = lerp(6.2, 4.0, diff) + Math.random() * 2.2;
+          if (Player.z > 24) {
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            const mag = lerp(0.58, 1.25, diff) * dir;
+            Player.gustForce = mag;
+            Player.gustVisual = 0.85 * dir;
+            ui.windBadge.textContent = dir > 0 ? '山野微风 →' : '← 山野微风';
+            ui.windBadge.classList.add('is-show');
+          }
         }
-        Player.gustForce = lerp(Player.gustForce, 0, dt * 0.85);
-        Player.gustVisual = lerp(Player.gustVisual, 0, dt * 0.72);
-        if (Math.abs(Player.gustForce) < 0.35) ui.windBadge.classList.remove('is-show');
+        Player.gustForce = lerp(Player.gustForce, 0, dt * 0.72);
+        Player.gustVisual = lerp(Player.gustVisual, 0, dt * 0.65);
+        if (Math.abs(Player.gustForce) < 0.22) ui.windBadge.classList.remove('is-show');
 
-        // 2. 蓄力与跳跃逻辑
+        // 2. 蓄力与跳跃（满力稳稳待命，不强弹、不抖车！）
         const held = Input.chargeHeld;
         const canCharge = Player.onGround || Player.coyoteTimer > 0;
         if (held && canCharge && !Player.charging) {
           Player.charging = true;
           Player.chargeTime = 0;
-          Player.chargeRatio = 0.08;
-          Player.fullHoldTimer = 0;
+          Player.chargeRatio = 0.1;
           AudioEngine.startCharge();
         }
         if (Player.charging) {
           if (held) {
             Player.chargeTime += dt;
-            const lin = clamp(Player.chargeTime / MAX_CHARGE_TIME, 0, 1);
-            Player.chargeRatio = 0.08 + 0.92 * lin;
+            Player.chargeRatio = 0.1 + 0.9 * clamp(Player.chargeTime / MAX_CHARGE_TIME, 0, 1);
             AudioEngine.updateCharge(Player.chargeRatio);
-            if (lin >= 1) {
-              Player.fullHoldTimer += dt;
-              if (Player.fullHoldTimer >= MAX_HOLD_FULL) Player.triggerJump();
-            }
           } else {
             Player.triggerJump();
           }
         }
 
-        // 3. 前进速度与纵深位移
+        // 3. 前进位移
         if (Player.onGround) {
-          const desired = Player.charging ? targetVz * 0.82 : targetVz;
+          const desired = Player.charging ? baseVz * 0.84 : baseVz;
           Player.vz = lerp(Player.vz, desired, dt * 6);
         } else {
-          Player.vz = lerp(Player.vz, Math.max(Player.vz, targetVz), dt * 0.35);
+          Player.vz = lerp(Player.vz, Math.max(Player.vz, baseVz), dt * 0.35);
         }
         const prevZ = Player.z;
         Player.z += Player.vz * dt;
 
-        // 4. 硬核平衡倒立摆物理（不扶稳 1~1.4 秒就会翻倒！）
-        const cmd = Input.getBalanceCommand();
-        const pendK = lerp(4.75, 6.95, diff);
+        // 4. 简化舒适平衡物理（带柔和自动护稳！）
+        const cmdObj = Input.getBalanceCommand();
+        const cmd = cmdObj.val;
+        const pendK = lerp(1.85, 3.05, diff);
         let alpha = pendK * Math.sin(Player.angle);
 
-        // 玩家左右拉回纠正力矩（手感干脆精准）
-        const ctrlK = Player.onGround ? 10.6 : 7.8;
+        // 小倾角自动轻度回正辅助，蓄力期间更稳，让玩家轻松掌控节奏
+        const assistK = Player.charging ? 2.1 : (Math.abs(Player.angle) < 0.28 ? 1.65 : 0.35);
+        alpha -= assistK * Player.angle;
+
+        const ctrlK = Player.onGround ? 8.2 : 6.4;
         alpha += cmd * ctrlK;
+        alpha += Player.gustForce * 0.65;
 
-        // 强侧风力矩 + 蓄力微抖
-        alpha += Player.gustForce * (Player.onGround ? 0.95 : 0.72);
-        if (Player.charging) {
-          alpha += Math.sin(State.time * 16) * (0.45 + Player.chargeRatio * 1.1);
-        }
-        // 微小随机晃动种子防止死稳在 0 度
-        if (Math.abs(Player.angle) < 0.04 && Math.abs(cmd) < 0.05) {
-          alpha += Math.sin(State.time * 4.1) * 1.05;
-        }
-
-        const damp = Player.onGround ? 3.9 : 2.6;
+        const damp = Player.onGround ? 4.4 : 3.2;
         alpha -= damp * Player.angVel;
         Player.angVel += alpha * dt;
         Player.angle += Player.angVel * dt;
 
-        // 倾角耦合轻微侧向漂移（走窄木桥特别紧张刺激！）
-        const driftForce = Player.angle * 1.9 + Player.gustForce * 0.24;
-        Player.vx = lerp(Player.vx, driftForce, dt * 4.5);
-        // 往中心微弱回正，避免常规路直直飘出画面，但窄桥上极度危险
-        Player.x = clamp(Player.x + Player.vx * dt, -ROAD_HALF_W - 0.5, ROAD_HALF_W + 0.5);
+        // 温和侧向偏移与中心回正（不至于莫名滑出窄木桥）
+        const drift = Player.angle * 0.95 + Player.gustForce * 0.12;
+        Player.vx = lerp(Player.vx, drift - Player.x * 0.45, dt * 4.5);
+        Player.x = clamp(Player.x + Player.vx * dt, -ROAD_HALF_W + 0.18, ROAD_HALF_W - 0.18);
 
         if (Math.abs(Player.angle) > WARN_ANGLE) AudioEngine.playWarn();
         if (Math.abs(Player.angle) >= FALL_ANGLE) {
-          triggerGameOver('balance', Player.angle > 0 ? '向右歪太狠，重重摔倒啦！' : '向左歪太狠，侧翻摔跟头啦！');
+          triggerGameOver('balance', Player.angle > 0 ? '向右歪太多，摔了个小跟头' : '向左歪太多，侧翻倒地啦');
           return;
         }
 
-        // 5. 垂直高度与地面/水洼/断桥/窄桥边缘判定
-        const seg = World.sampleRoad(Player.z);
+        // 5. 垂直高度与地面判定
+        const nextRoad = World.sampleRoad(Player.z);
         if (!Player.onGround) {
           Player.vy -= GRAVITY * dt;
           Player.coyoteTimer = Math.max(0, Player.coyoteTimer - dt);
         }
         Player.y += Player.vy * dt;
 
-        const isHole = seg.kind === 'gap' || seg.kind === 'puddle';
-        const offBridge = seg.kind === 'bridge' && Math.abs(Player.x) > seg.halfW + 0.08;
+        const isHole = nextRoad.kind === 'gap' || nextRoad.kind === 'puddle';
+        const offBridge = nextRoad.kind === 'bridge' && Math.abs(Player.x) > nextRoad.halfW + 0.12;
 
         if (Player.onGround) {
           if (isHole) {
-            // 留一点极短土狼时间让玩家惊险起跳
             Player.onGround = false;
             Player.coyoteTimer = COYOTE_TIME;
           } else if (offBridge) {
-            triggerGameOver('water', '哎呀！骑歪掉出窄木桥啦！');
+            triggerGameOver('water', '骑偏啦，掉下小木桥了');
             return;
           } else {
-            Player.y = 0;
-            Player.vy = 0;
+            Player.y = 0; Player.vy = 0;
           }
         } else if (Player.y <= 0 && Player.vy <= 0) {
-          if (seg.kind === 'puddle') {
-            Player.y = -0.18;
-            triggerGameOver('water', '扑通！掉进宽水洼打滑啦！');
+          if (nextRoad.kind === 'puddle') {
+            Player.y = -0.15;
+            triggerGameOver('water', '扑通！踩进清凉小水洼啦');
             return;
           }
-          if (seg.kind === 'gap') {
-            Player.y = -0.25;
-            triggerGameOver('gap', '啊呀！跌进断桥深沟啦！');
+          if (nextRoad.kind === 'gap') {
+            Player.y = -0.22;
+            triggerGameOver('gap', '差一点点！掉进小沟壑啦');
             return;
           }
           if (offBridge) {
-            triggerGameOver('water', '落偏了！掉下窄木桥啦！');
+            triggerGameOver('water', '落偏了一点，掉进小河里啦');
             return;
           }
-          // 成功落地！落地倾角误差带来剧烈晃动冲击！
-          const impact = clamp(Math.abs(Player.vy) / 8.0, 0.25, 1);
-          Player.y = 0;
-          Player.vy = 0;
-          Player.onGround = true;
-          Player.coyoteTimer = 0;
-          Player.squashY = 1 - 0.28 * impact;
-          Player.squashVel = 0;
-          if (!prefersReducedMotion) FX.shake = Math.max(FX.shake, impact * 4.5);
-          Player.angVel += Player.angle * (1.8 + impact * 1.1) + Player.gustForce * 0.25;
-          FX.spawnBurst3D(Player.x, 0.04, Player.z, 8, ['#ead5a8', '#78be58'], 2.1, 1.8, 4.2, 0.38);
+          const impact = clamp(Math.abs(Player.vy) / 8.0, 0.2, 1);
+          Player.y = 0; Player.vy = 0; Player.onGround = true; Player.coyoteTimer = 0;
+          Player.squashY = 1 - 0.22 * impact; Player.squashVel = 0;
+          // 落地晃动大幅减弱，更友好
+          Player.angVel += Player.angle * 0.45;
+          FX.spawnBurst3D(Player.x, Player.groundY + 0.04, Player.z, 7, ['#ead5a8', '#78be58'], 1.8, 1.5, 4.0, 0.36);
           AudioEngine.playLand(impact);
         }
 
-        // 若掉入缺口/水洼中继续下落
-        if (Player.onGround === false && Player.y < -0.5) {
-          triggerGameOver(seg.kind === 'puddle' ? 'water' : 'gap', seg.kind === 'puddle' ? '扑通！掉进宽水洼啦！' : '啊呀！跌进断桥深沟啦！');
+        if (!Player.onGround && Player.y < -0.5) {
+          triggerGameOver(nextRoad.kind === 'puddle' ? 'water' : 'gap', nextRoad.kind === 'puddle' ? '扑通！踩进水洼啦' : '掉进小沟壑啦');
           return;
         }
 
-        // 统计成功飞跃水洼/断桥
         for (const s of World.segments) {
           if ((s.kind === 'puddle' || s.kind === 'gap') && !s.cleared && Player.z > s.z1) {
             s.cleared = true;
             State.cleared += 1;
             AudioEngine.playClear();
-            FX.spawnNotice(s.kind === 'gap' ? '飞跃断桥!' : '跳过水洼!', '#227229');
+            FX.spawnNotice(s.kind === 'gap' ? '漂亮飞跃!' : '跨过水洼!', '#227229');
           }
         }
 
-        // 6. 障碍物碰撞检测（公平贴合视觉尺寸，硬核不放水）
+        // 6. 宽松友好的障碍判定
         for (const o of World.obstacles) {
-          if (Player.z > o.z - 0.14 && Player.z < o.z + o.depth + 0.12) {
-            if (Player.y < o.h - 0.12) {
-              const reason = o.kind === 'hay' ? '哐当！一头撞上大干草垛啦！'
-                : (o.kind === 'fenceHigh' ? '高度不够，挂上高木栅栏啦！' : '绊到横木栅栏摔翻啦！');
-              triggerGameOver(o.kind, reason);
+          if (Player.z > o.z - 0.08 && Player.z < o.z + o.depth + 0.06) {
+            if (Player.y < o.h - 0.22) {
+              triggerGameOver(o.kind, o.kind === 'hay' ? '咚！撞上暖乎乎的草捆啦' : '脚尖绊到小木栅栏啦');
               return;
             }
           }
@@ -2121,18 +2177,17 @@
             o.cleared = true;
             State.cleared += 1;
             AudioEngine.playClear();
-            FX.spawnNotice(o.kind === 'hay' ? '漂亮的草垛飞跃!' : '稳稳越过!', '#d47e14');
+            FX.spawnNotice(o.kind === 'hay' ? '跳过草垛!' : '稳稳越过!', '#d47e14');
           }
         }
 
-        // 7. 踏板、压缩弹性与距离结算
         Player.pedalPhase += Player.vz * dt * 2.8 * (Player.onGround ? 1 : 0.72);
-        const targetSq = Player.charging ? 1 - Player.chargeRatio * 0.28 : 1;
-        Player.squashVel += ((targetSq - Player.squashY) * 155 - Player.squashVel * 14) * dt;
-        Player.squashY = clamp(Player.squashY + Player.squashVel * dt, 0.65, 1.32);
+        const targetSq = Player.charging ? 1 - Player.chargeRatio * 0.24 : 1;
+        Player.squashVel += ((targetSq - Player.squashY) * 140 - Player.squashVel * 14) * dt;
+        Player.squashY = clamp(Player.squashY + Player.squashVel * dt, 0.7, 1.28);
 
         State.distM = Math.max(State.distM, Math.floor(Player.z));
-        World.extend(Player.z + 44);
+        World.extend(Player.z + 50);
         World.prune(Player.z - 6);
         FX.update(dt, Player.gustForce, Player.angle, State.time);
 
@@ -2148,30 +2203,37 @@
         ui.balancePointer.style.left = `${50 + ratio * 44}%`;
         const danger = Math.abs(Player.angle) > WARN_ANGLE && State.mode === 'playing';
         ui.balanceMeter.classList.toggle('is-danger', danger);
-
-        // 直观提示玩家按哪边把小羊拉回来！
         ui.btnLeft.classList.toggle('is-hint', danger && Player.angle > 0);
         ui.btnRight.classList.toggle('is-hint', danger && Player.angle < 0);
 
         if (danger) {
-          ui.balanceLabel.textContent = Player.angle > 0 ? '快按「往左扶」!' : '快按「往右扶」!';
-        } else if (Math.abs(Player.angle) > 0.3) {
-          ui.balanceLabel.textContent = Player.angle > 0 ? '偏右 · 轻扶左' : '偏左 · 轻扶右';
+          ui.balanceLabel.textContent = Player.angle > 0 ? '快往左扶!' : '快往右扶!';
+        } else if (Math.abs(Player.angle) > 0.35) {
+          ui.balanceLabel.textContent = Player.angle > 0 ? '略偏右' : '略偏左';
         } else {
-          ui.balanceLabel.textContent = '稳住中心';
+          ui.balanceLabel.textContent = '稳稳前行';
+        }
+
+        const biome = World.sampleRoad(Player.z).biome;
+        if (ui.biomeChip.dataset.biome !== biome) {
+          ui.biomeChip.dataset.biome = biome;
+          ui.biomeChip.textContent = BIOMES[biome].name;
         }
 
         if (Input.gyroEnabled && Input.gyroHasData) {
           const deg = Math.round(Input.gyroRawTilt);
-          ui.gyroAngleText.textContent = `${deg > 0 ? '+' : ''}${deg}°`;
+          const damped = Input.chargeHeld || Input.gyroDampTimer > 0;
+          ui.gyroIndicator.classList.toggle('is-damped', damped);
+          ui.gyroAngleText.textContent = damped ? '防抖护稳中' : `稳手 ${deg > 0 ? '+' : ''}${deg}°`;
         }
       }
 
-      // ==================== 竖屏纵深绘本风渲染 ====================
+      // ==================== 多地貌 3D 纵深绘制 ====================
       function render() {
         const W = State.W;
         const H = State.H;
         const cam = getCamera();
+        const biomeTheme = BIOMES[World.sampleRoad(Player.z).biome] || BIOMES.meadow;
         const shakeX = FX.shake > 0 ? (Math.random() - 0.5) * FX.shake : 0;
         const shakeY = FX.shake > 0 ? (Math.random() - 0.5) * FX.shake : 0;
 
@@ -2179,67 +2241,59 @@
         ctx.scale(State.dpr, State.dpr);
         ctx.translate(shakeX, shakeY);
 
-        // 1. 晴空背景与暖阳
-        const sky = ctx.createLinearGradient(0, 0, 0, cam.horizonY + 26);
-        sky.addColorStop(0, '#5fb8ee');
-        sky.addColorStop(0.68, '#b8e6fa');
-        sky.addColorStop(1, '#fff3d4');
+        // 1. 随地貌变化的天空渐变
+        const sky = ctx.createLinearGradient(0, 0, 0, cam.horizonY + 40);
+        sky.addColorStop(0, biomeTheme.skyTop);
+        sky.addColorStop(0.68, biomeTheme.skyMid);
+        sky.addColorStop(1, biomeTheme.skyBot);
         ctx.fillStyle = sky;
-        ctx.fillRect(-16, -16, W + 32, cam.horizonY + 42);
+        ctx.fillRect(-16, -16, W + 32, cam.horizonY + 60);
 
-        drawSun(W * 0.78, Math.max(82, cam.horizonY * 0.52));
+        drawSun(W * 0.78, Math.max(76, cam.horizonY * 0.52));
         drawClouds(W, cam.horizonY);
 
-        // 2. 远处青绿草地底座
+        // 2. 草地底色与远山剪影
         const grassGrad = ctx.createLinearGradient(0, cam.horizonY, 0, H);
-        grassGrad.addColorStop(0, '#88cc70');
-        grassGrad.addColorStop(0.32, '#69b854');
-        grassGrad.addColorStop(1, '#49913b');
+        grassGrad.addColorStop(0, biomeTheme.groundFar);
+        grassGrad.addColorStop(0.35, biomeTheme.groundNear);
+        grassGrad.addColorStop(1, biomeTheme.cliffSide);
         ctx.fillStyle = grassGrad;
-        ctx.fillRect(-16, cam.horizonY, W + 32, H - cam.horizonY + 24);
+        ctx.fillRect(-16, cam.horizonY, W + 32, H - cam.horizonY + 32);
 
-        // 远山与终点地平线大风车剪影
-        drawHorizonScenery(W, cam.horizonY);
+        drawHorizonScenery(W, cam.horizonY, biomeTheme);
 
-        // 3. 按 Z 从远到近 painter 算法绘制路面切片、两侧道具与障碍物
+        // 3. 按 Z 从远到近绘制山地/谷地/高原路面切片、谷壁、道具与障碍物
         const farZ = Player.z + VIEW_FAR;
-        const nearZ = Math.max(-2, Player.z - 1.6);
+        const nearZ = Math.max(-2, Player.z - 1.7);
 
-        // 预先收集可见障碍物与道具，按 z 分桶插入同一深度顺序
-        const visObs = World.obstacles.filter((o) => o.z + o.depth >= nearZ && o.z <= farZ);
-        const visProps = World.props.filter((p) => p.z >= nearZ && p.z <= farZ);
+        const visObs = World.obstacles.filter((o) => o.z + o.depth >= nearZ && o.z <= farZ).sort((a, b) => a.z - b.z);
+        const visProps = World.props.filter((p) => p.z >= nearZ && p.z <= farZ).sort((a, b) => a.z - b.z);
         let obsIdx = visObs.length - 1;
         let propIdx = visProps.length - 1;
-        visObs.sort((a, b) => a.z - b.z);
-        visProps.sort((a, b) => a.z - b.z);
 
         const firstSlice = Math.ceil(farZ / SLICE_STEP) * SLICE_STEP;
         for (let z1 = firstSlice; z1 > nearZ; z1 -= SLICE_STEP) {
           const z0 = Math.max(nearZ, z1 - SLICE_STEP);
-          const midZ = (z0 + z1) * 0.5;
-          drawRoadSlice(z0, z1, midZ, cam);
+          drawRoadSlice(z0, z1, (z0 + z1) * 0.5, cam);
 
           while (propIdx >= 0 && visProps[propIdx].z >= z0) {
-            drawSideProp(visProps[propIdx], cam);
-            propIdx -= 1;
+            drawSideProp(visProps[propIdx--], cam);
           }
           while (obsIdx >= 0 && visObs[obsIdx].z >= z0) {
-            drawObstacle3D(visObs[obsIdx], cam);
-            obsIdx -= 1;
+            drawObstacle3D(visObs[obsIdx--], cam);
           }
         }
-        // 画剩余最近处的道具和障碍
-        while (propIdx >= 0) { drawSideProp(visProps[propIdx--], cam); }
-        while (obsIdx >= 0) { drawObstacle3D(visObs[obsIdx--], cam); }
+        while (propIdx >= 0) drawSideProp(visProps[propIdx--], cam);
+        while (obsIdx >= 0) drawObstacle3D(visObs[obsIdx--], cam);
 
-        // 4. 蓄力纵深落点预测环与抛物线
+        // 4. 蓄力 3D 抛物线与落点光圈
         drawChargeTrajectory3D(cam);
 
-        // 5. 小羊地面阴影与背影主角
+        // 5. 阴影与背影小羊独轮车
         drawPlayerShadow3D(cam);
         drawBackViewSheepUnicycle(cam);
 
-        // 6. 3D 粒子、强风风线与飘字提示
+        // 6. 粒子、微风与飘字
         drawParticles3D(cam);
         drawWindOverlay(W, H);
         drawNotices(W, cam.horizonY);
@@ -2250,113 +2304,133 @@
       function drawSun(x, y) {
         ctx.save();
         ctx.translate(x, y);
-        const rot = prefersReducedMotion ? 0 : State.time * 0.08;
         ctx.save();
-        ctx.rotate(rot);
+        ctx.rotate(prefersReducedMotion ? 0 : State.time * 0.08);
         ctx.fillStyle = 'rgb(255 244 176 / 0.28)';
         for (let i = 0; i < 10; i++) {
           ctx.rotate(Math.PI / 5);
-          ctx.beginPath();
-          ctx.moveTo(-7, -34);
-          ctx.lineTo(7, -34);
-          ctx.lineTo(0, -76);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-7, -32); ctx.lineTo(7, -32); ctx.lineTo(0, -72); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
-
         ctx.fillStyle = '#ffe173';
         ctx.strokeStyle = '#efb335';
         ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, 26, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
       function drawClouds(W, hy) {
         ctx.fillStyle = 'rgb(255 253 247 / 0.88)';
-        const clouds = [
-          { x: ((State.time * 8 + 70) % (W + 120)) - 60, y: hy * 0.34, s: 0.72 },
+        [
+          { x: ((State.time * 7 + 70) % (W + 120)) - 60, y: hy * 0.34, s: 0.7 },
           { x: ((State.time * 5 + 240) % (W + 140)) - 70, y: hy * 0.62, s: 0.56 }
-        ];
-        for (const c of clouds) {
-          ctx.save();
-          ctx.translate(c.x, c.y);
-          ctx.scale(c.s, c.s);
+        ].forEach((c) => {
+          ctx.save(); ctx.translate(c.x, c.y); ctx.scale(c.s, c.s);
           ctx.beginPath();
           ctx.arc(-20, 4, 15, 0, Math.PI * 2);
           ctx.arc(-2, -6, 21, 0, Math.PI * 2);
           ctx.arc(19, 0, 16, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
-        }
+        });
       }
 
-      function drawHorizonScenery(W, hy) {
-        // 远山
-        ctx.fillStyle = '#8ec7b0';
+      function drawHorizonScenery(W, hy, theme) {
+        ctx.fillStyle = theme.hillColor;
         ctx.beginPath();
-        ctx.moveTo(0, hy + 2);
-        ctx.quadraticCurveTo(W * 0.18, hy - 34, W * 0.42, hy - 6);
-        ctx.quadraticCurveTo(W * 0.68, hy - 42, W, hy - 12);
-        ctx.lineTo(W, hy + 4);
+        ctx.moveTo(0, hy + 18);
+        ctx.quadraticCurveTo(W * 0.2, hy - 42, W * 0.44, hy - 8);
+        ctx.quadraticCurveTo(W * 0.7, hy - 54, W, hy - 14);
+        ctx.lineTo(W, hy + 18);
         ctx.closePath();
         ctx.fill();
 
-        // 远处地平线可爱小风车
+        // 远景小风车
         ctx.save();
-        ctx.translate(W * 0.2, hy + 4);
-        ctx.fillStyle = '#fff2db';
-        ctx.strokeStyle = '#997553';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-7, 0); ctx.lineTo(-4, -30); ctx.lineTo(4, -30); ctx.lineTo(7, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.translate(W * 0.2, hy + 8);
+        ctx.fillStyle = '#fff2db'; ctx.strokeStyle = '#997553'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-6.5, 0); ctx.lineTo(-3.5, -28); ctx.lineTo(3.5, -28); ctx.lineTo(6.5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#d9694f';
-        ctx.beginPath(); ctx.moveTo(-6, -30); ctx.lineTo(0, -39); ctx.lineTo(6, -30); ctx.closePath(); ctx.fill();
-        ctx.translate(0, -29);
-        ctx.rotate(prefersReducedMotion ? 0.35 : State.time * 0.7);
-        ctx.strokeStyle = '#8b6343';
-        ctx.lineWidth = 2.4;
-        for (let i = 0; i < 4; i++) {
-          ctx.rotate(Math.PI / 2);
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -17); ctx.stroke();
-        }
+        ctx.beginPath(); ctx.moveTo(-5.5, -28); ctx.lineTo(0, -37); ctx.lineTo(5.5, -28); ctx.closePath(); ctx.fill();
+        ctx.translate(0, -27);
+        ctx.rotate(prefersReducedMotion ? 0.35 : State.time * 0.65);
+        ctx.strokeStyle = '#8b6343'; ctx.lineWidth = 2.2;
+        for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16); ctx.stroke(); }
         ctx.restore();
       }
 
+      function drawQuad(a, b, c, d, color) {
+        if (!a || !b || !c || !d) return;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy + 1.2);
+        ctx.lineTo(b.sx, b.sy + 1.2);
+        ctx.lineTo(c.sx, c.sy - 1.0);
+        ctx.lineTo(d.sx, d.sy - 1.0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
       function drawRoadSlice(z0, z1, midZ, cam) {
-        const seg = World.sampleRoad(midZ);
-        const stripeAlt = Math.floor(midZ * 1.1) % 2 === 0;
-        const p0L = project(-seg.halfW, 0, z0, cam);
-        const p0R = project(seg.halfW, 0, z0, cam);
-        const p1L = project(-seg.halfW, 0, z1, cam);
-        const p1R = project(seg.halfW, 0, z1, cam);
+        const i0 = World.sampleRoad(z0);
+        const i1 = World.sampleRoad(z1);
+        const im = World.sampleRoad(midZ);
+        const th = BIOMES[im.biome] || BIOMES.meadow;
+        const alt = Math.floor(midZ * 0.95) % 2 === 0;
+        const e0 = i0.elev;
+        const e1 = i1.elev;
+
+        const hw = im.halfW;
+        const p0L = project(-hw, e0, z0, cam);
+        const p0R = project(hw, e0, z0, cam);
+        const p1L = project(-hw, e1, z1, cam);
+        const p1R = project(hw, e1, z1, cam);
         if (!p0L || !p0R || !p1L || !p1R) return;
 
-        // 窄桥下方铺一片深蓝急流
-        if (seg.kind === 'bridge') {
-          const w0L = project(-3.4, -0.35, z0, cam);
-          const w0R = project(3.4, -0.35, z0, cam);
-          const w1L = project(-3.4, -0.35, z1, cam);
-          const w1R = project(3.4, -0.35, z1, cam);
-          if (w0L && w0R && w1L && w1R) {
-            ctx.fillStyle = stripeAlt ? '#3d99cb' : '#3184b4';
-            ctx.beginPath();
-            ctx.moveTo(w0L.sx, w0L.sy); ctx.lineTo(w0R.sx, w0R.sy);
-            ctx.lineTo(w1R.sx, w1R.sy); ctx.lineTo(w1L.sx, w1L.sy);
-            ctx.closePath(); ctx.fill();
-          }
-          // 窄木桥板条
-          ctx.fillStyle = stripeAlt ? '#d39f64' : '#be894e';
-          ctx.beginPath();
-          ctx.moveTo(p0L.sx, p0L.sy); ctx.lineTo(p0R.sx, p0R.sy);
-          ctx.lineTo(p1R.sx, p1R.sy); ctx.lineTo(p1L.sx, p1L.sy);
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#6e4520';
-          ctx.lineWidth = Math.max(1, p0L.scale * 0.03);
+        // 地面宽阔草坡/山坡/高原底座
+        if (im.kind !== 'bridge') {
+          drawQuad(
+            project(-(hw + 12), e0, z0, cam),
+            project(hw + 12, e0, z0, cam),
+            project(hw + 12, e1, z1, cam),
+            project(-(hw + 12), e1, z1, cam),
+            alt ? th.grassA : th.grassB
+          );
+        }
+
+        // 谷地地貌：两侧高耸青翠崖壁夹道，首尾平滑升起铺满视野边缘
+        if (im.biome === 'valley' && im.kind !== 'gap') {
+          const wallTop = 2.05;
+          const bankOut = 6.2;
+          const fadeIn = im.seg ? clamp((midZ - im.seg.z0) / 3.5, 0.25, 1) : 1;
+          const fadeOut = im.seg ? clamp((im.seg.z1 - midZ) / 3.5, 0.25, 1) : 1;
+          const wH = wallTop * Math.min(fadeIn, fadeOut);
+          drawQuad(
+            project(-(hw + 0.4), e0, z0, cam),
+            project(-(hw + bankOut), e0 + wH, z0, cam),
+            project(-(hw + bankOut), e1 + wH, z1, cam),
+            project(-(hw + 0.4), e1, z1, cam),
+            alt ? th.cliffSide : th.cliffTop
+          );
+          drawQuad(
+            project(hw + 0.4, e0, z0, cam),
+            project(hw + bankOut, e0 + wH, z0, cam),
+            project(hw + bankOut, e1 + wH, z1, cam),
+            project(hw + 0.4, e1, z1, cam),
+            alt ? th.cliffSide : th.cliffTop
+          );
+        }
+
+        if (im.kind === 'bridge') {
+          drawQuad(
+            project(-4.5, e0 - 0.5, z0, cam), project(4.5, e0 - 0.5, z0, cam),
+            project(4.5, e1 - 0.5, z1, cam), project(-4.5, e1 - 0.5, z1, cam),
+            alt ? '#43a0d1' : '#368ab8'
+          );
+          drawQuad(p0L, p0R, p1R, p1L, alt ? '#d5a167' : '#c08b50');
+          // 两侧矮护栏木边增强安全视觉感
+          ctx.strokeStyle = '#6f4520';
+          ctx.lineWidth = Math.max(1.4, p0L.scale * 0.036);
           ctx.beginPath();
           ctx.moveTo(p0L.sx, p0L.sy); ctx.lineTo(p1L.sx, p1L.sy);
           ctx.moveTo(p0R.sx, p0R.sy); ctx.lineTo(p1R.sx, p1R.sy);
@@ -2364,38 +2438,22 @@
           return;
         }
 
-        if (seg.kind === 'gap') {
-          // 断桥深沟峡谷阴影
-          ctx.fillStyle = stripeAlt ? '#2c4654' : '#243a47';
-          ctx.beginPath();
-          ctx.moveTo(p0L.sx, p0L.sy); ctx.lineTo(p0R.sx, p0R.sy);
-          ctx.lineTo(p1R.sx, p1R.sy); ctx.lineTo(p1L.sx, p1L.sy);
-          ctx.closePath(); ctx.fill();
-          // 边缘警示红白条
-          if (Math.abs(z0 - seg.z0) < SLICE_STEP * 1.1) {
-            ctx.fillStyle = '#e8624a';
-            ctx.beginPath();
-            ctx.moveTo(p0L.sx, p0L.sy); ctx.lineTo(p0R.sx, p0R.sy);
-            ctx.lineTo(p1R.sx, p1R.sy); ctx.lineTo(p1L.sx, p1L.sy);
-            ctx.closePath(); ctx.fill();
+        if (im.kind === 'gap') {
+          drawQuad(p0L, p0R, p1R, p1L, alt ? '#2e4a59' : '#253d4a');
+          if (im.seg && Math.abs(z0 - im.seg.z0) < SLICE_STEP * 1.1) {
+            drawQuad(p0L, p0R, p1R, p1L, '#e8624a');
           }
           return;
         }
 
-        if (seg.kind === 'puddle') {
-          // 横向宽水洼
-          ctx.fillStyle = stripeAlt ? '#4fb7e6' : '#3ea4d4';
-          ctx.beginPath();
-          ctx.moveTo(p0L.sx, p0L.sy); ctx.lineTo(p0R.sx, p0R.sy);
-          ctx.lineTo(p1R.sx, p1R.sy); ctx.lineTo(p1L.sx, p1L.sy);
-          ctx.closePath(); ctx.fill();
-          // 水光涟漪条纹
-          if (stripeAlt) {
+        if (im.kind === 'puddle') {
+          drawQuad(p0L, p0R, p1R, p1L, alt ? '#54bde9' : '#40a8d7');
+          if (alt) {
             ctx.strokeStyle = 'rgb(255 255 255 / 0.52)';
-            ctx.lineWidth = Math.max(1, p0L.scale * 0.025);
+            ctx.lineWidth = Math.max(1, p0L.scale * 0.024);
             const mx = (p0L.sx + p0R.sx) * 0.5;
             const half = (p0R.sx - p0L.sx) * 0.28;
-            const wave = Math.sin(State.time * 5 + midZ * 2.2) * half * 0.25;
+            const wave = Math.sin(State.time * 4.5 + midZ * 2.1) * half * 0.22;
             ctx.beginPath();
             ctx.moveTo(mx - half + wave, (p0L.sy + p1L.sy) * 0.5);
             ctx.lineTo(mx + half + wave, (p0L.sy + p1L.sy) * 0.5);
@@ -2404,153 +2462,109 @@
           return;
         }
 
-        // 常规牧场泥土路（双色草边 + 暖棕路面 + 中心淡车辙指引）
-        ctx.fillStyle = stripeAlt ? '#62b14d' : '#57a444';
-        const g0L = project(-(seg.halfW + 10), 0, z0, cam);
-        const g0R = project(seg.halfW + 10, 0, z0, cam);
-        const g1L = project(-(seg.halfW + 10), 0, z1, cam);
-        const g1R = project(seg.halfW + 10, 0, z1, cam);
-        if (g0L && g0R && g1L && g1R) {
-          ctx.beginPath();
-          ctx.moveTo(g0L.sx, g0L.sy); ctx.lineTo(g0R.sx, g0R.sy);
-          ctx.lineTo(g1R.sx, g1R.sy); ctx.lineTo(g1L.sx, g1L.sy);
-          ctx.closePath(); ctx.fill();
-        }
+        // 路缘包边与路面
+        drawQuad(
+          project(-(hw + 0.14), e0, z0, cam),
+          project(hw + 0.14, e0, z0, cam),
+          project(hw + 0.14, e1, z1, cam),
+          project(-(hw + 0.14), e1, z1, cam),
+          th.roadEdge
+        );
+        drawQuad(p0L, p0R, p1R, p1L, alt ? th.roadA : th.roadB);
 
-        // 路缘深土描边
-        const e0L = project(-(seg.halfW + 0.14), 0, z0, cam);
-        const e0R = project(seg.halfW + 0.14, 0, z0, cam);
-        const e1L = project(-(seg.halfW + 0.14), 0, z1, cam);
-        const e1R = project(seg.halfW + 0.14, 0, z1, cam);
-        if (e0L && e0R && e1L && e1R) {
-          ctx.fillStyle = '#9c6e40';
-          ctx.beginPath();
-          ctx.moveTo(e0L.sx, e0L.sy); ctx.lineTo(e0R.sx, e0R.sy);
-          ctx.lineTo(e1R.sx, e1R.sy); ctx.lineTo(e1L.sx, e1L.sy);
-          ctx.closePath(); ctx.fill();
-        }
-
-        ctx.fillStyle = stripeAlt ? '#d6a972' : '#cba069';
-        ctx.beginPath();
-        ctx.moveTo(p0L.sx, p0L.sy + 0.7); ctx.lineTo(p0R.sx, p0R.sy + 0.7);
-        ctx.lineTo(p1R.sx, p1R.sy - 0.5); ctx.lineTo(p1L.sx, p1L.sy - 0.5);
-        ctx.closePath(); ctx.fill();
-
-        // 中心浅色独轮车辙虚线（强化纵深速度感）
-        if (stripeAlt) {
-          const c0L = project(-0.08, 0, z0, cam);
-          const c0R = project(0.08, 0, z0, cam);
-          const c1L = project(-0.08, 0, z1, cam);
-          const c1R = project(0.08, 0, z1, cam);
-          if (c0L && c0R && c1L && c1R) {
-            ctx.fillStyle = 'rgb(255 244 218 / 0.45)';
-            ctx.beginPath();
-            ctx.moveTo(c0L.sx, c0L.sy); ctx.lineTo(c0R.sx, c0R.sy);
-            ctx.lineTo(c1R.sx, c1R.sy); ctx.lineTo(c1L.sx, c1L.sy);
-            ctx.closePath(); ctx.fill();
-          }
+        if (alt) {
+          drawQuad(
+            project(-0.075, e0, z0, cam), project(0.075, e0, z0, cam),
+            project(0.075, e1, z1, cam), project(-0.075, e1, z1, cam),
+            'rgb(255 245 222 / 0.42)'
+          );
         }
       }
 
       function drawSideProp(p, cam) {
-        const pt = project(p.xOff, 0, p.z, cam);
-        if (!pt || pt.scale < 6) return;
+        const pt = project(p.xOff, p.elev, p.z, cam);
+        if (!pt || pt.scale < 5) return;
+        const th = BIOMES[p.biome] || BIOMES.meadow;
         const s = pt.scale;
         ctx.save();
         ctx.translate(pt.sx, pt.sy);
         if (p.kind === 'post') {
-          ctx.fillStyle = '#8b5e34';
-          ctx.strokeStyle = '#4a2e16';
-          ctx.lineWidth = Math.max(1, s * 0.02);
-          ctx.fillRect(-s * 0.06, -s * 0.56, s * 0.12, s * 0.56);
-          ctx.strokeRect(-s * 0.06, -s * 0.56, s * 0.12, s * 0.56);
-          ctx.fillStyle = '#f2e0c2';
-          ctx.fillRect(-s * 0.06, -s * 0.46, s * 0.12, s * 0.09);
-        } else if (p.kind === 'tree') {
-          ctx.fillStyle = '#754e2a';
-          ctx.fillRect(-s * 0.09, -s * 0.85, s * 0.18, s * 0.85);
-          ctx.fillStyle = '#3f8a34';
-          ctx.strokeStyle = '#295721';
-          ctx.lineWidth = Math.max(1, s * 0.02);
-          ctx.beginPath(); ctx.arc(0, -s * 1.15, s * 0.58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#5bb546';
-          ctx.beginPath(); ctx.arc(-s * 0.14, -s * 1.25, s * 0.36, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = th.postColor; ctx.strokeStyle = '#472c15'; ctx.lineWidth = Math.max(1, s * 0.02);
+          ctx.fillRect(-s * 0.055, -s * 0.52, s * 0.11, s * 0.52);
+          ctx.strokeRect(-s * 0.055, -s * 0.52, s * 0.11, s * 0.52);
+          ctx.fillStyle = '#f2e0c2'; ctx.fillRect(-s * 0.055, -s * 0.42, s * 0.11, s * 0.08);
+        } else if (p.kind === 'pine') {
+          ctx.fillStyle = '#5e4028'; ctx.fillRect(-s * 0.08, -s * 0.5, s * 0.16, s * 0.5);
+          ctx.fillStyle = th.treeCrown; ctx.strokeStyle = '#234232'; ctx.lineWidth = Math.max(1, s * 0.018);
+          [0.4, 0.85, 1.25].forEach((hOff, i) => {
+            const w = s * (0.62 - i * 0.14);
+            ctx.beginPath();
+            ctx.moveTo(0, -s * (hOff + 0.65));
+            ctx.lineTo(-w, -s * hOff);
+            ctx.lineTo(w, -s * hOff);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          });
+        } else if (p.kind === 'rock') {
+          ctx.fillStyle = '#8b9296'; ctx.strokeStyle = '#4f5559'; ctx.lineWidth = Math.max(1, s * 0.02);
+          ctx.beginPath(); ctx.ellipse(0, -s * 0.22, s * 0.4, s * 0.26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (p.kind === 'tree' || p.kind === 'bush') {
+          if (p.kind === 'tree') {
+            ctx.fillStyle = '#754e2a'; ctx.fillRect(-s * 0.085, -s * 0.8, s * 0.17, s * 0.8);
+          }
+          const cy = p.kind === 'tree' ? -s * 1.12 : -s * 0.34;
+          const cr = p.kind === 'tree' ? s * 0.56 : s * 0.42;
+          ctx.fillStyle = th.treeCrown; ctx.strokeStyle = '#295721'; ctx.lineWidth = Math.max(1, s * 0.02);
+          ctx.beginPath(); ctx.arc(0, cy, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = th.treeTop;
+          ctx.beginPath(); ctx.arc(-cr * 0.25, cy - cr * 0.2, cr * 0.58, 0, Math.PI * 2); ctx.fill();
         } else if (p.kind === 'flower') {
-          ctx.fillStyle = '#fffdf7';
-          ctx.beginPath(); ctx.arc(0, -s * 0.1, s * 0.11, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f8c43c';
-          ctx.beginPath(); ctx.arc(0, -s * 0.1, s * 0.05, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fffdf7'; ctx.beginPath(); ctx.arc(0, -s * 0.1, s * 0.11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8c43c'; ctx.beginPath(); ctx.arc(0, -s * 0.1, s * 0.05, 0, Math.PI * 2); ctx.fill();
         } else if (p.kind === 'haySide') {
-          ctx.fillStyle = '#e5b842';
-          ctx.strokeStyle = '#7c5312';
-          ctx.lineWidth = Math.max(1, s * 0.02);
-          ctx.beginPath(); ctx.roundRect(-s * 0.36, -s * 0.52, s * 0.72, s * 0.52, s * 0.1); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e5b842'; ctx.strokeStyle = '#7c5312'; ctx.lineWidth = Math.max(1, s * 0.02);
+          ctx.beginPath(); ctx.roundRect(-s * 0.36, -s * 0.5, s * 0.72, s * 0.5, s * 0.1); ctx.fill(); ctx.stroke();
         }
         ctx.restore();
       }
 
       function drawObstacle3D(o, cam) {
-        const hw = o.narrow ? BRIDGE_HALF_W + 0.08 : ROAD_HALF_W - 0.06;
-        const pL = project(-hw, 0, o.z, cam);
-        const pR = project(hw, 0, o.z, cam);
-        const tL = project(-hw, o.h, o.z, cam);
-        const tR = project(hw, o.h, o.z, cam);
+        const road = World.sampleRoad(o.z);
+        const e = road.elev;
+        const hw = o.narrow ? BRIDGE_HALF_W : ROAD_HALF_W - 0.08;
+        const pL = project(-hw, e, o.z, cam);
+        const pR = project(hw, e, o.z, cam);
+        const tL = project(-hw, e + o.h, o.z, cam);
+        const tR = project(hw, e + o.h, o.z, cam);
         if (!pL || !pR || !tL || !tR) return;
-
         const w = pR.sx - pL.sx;
         const h = pL.sy - tL.sy;
         if (w < 8 || h < 4) return;
 
         ctx.save();
-        if (o.kind === 'fence' || o.kind === 'fenceHigh') {
-          const isHigh = o.kind === 'fenceHigh';
-          ctx.strokeStyle = '#4f3018';
-          ctx.lineWidth = clamp(pL.scale * 0.026, 1.2, 3);
-          // 地面接触阴影
-          ctx.fillStyle = 'rgb(58 43 34 / 0.22)';
-          ctx.fillRect(pL.sx - 4, pL.sy - 3, w + 8, Math.max(4, h * 0.12));
-
-          // 竖桩（4根）
+        if (o.kind === 'fence') {
+          ctx.strokeStyle = '#4f3018'; ctx.lineWidth = clamp(pL.scale * 0.024, 1.2, 2.8);
+          ctx.fillStyle = 'rgb(58 43 34 / 0.2)';
+          ctx.fillRect(pL.sx - 3, pL.sy - 3, w + 6, Math.max(4, h * 0.12));
           for (let i = 0; i < 4; i++) {
             const px = lerp(pL.sx + w * 0.06, pR.sx - w * 0.12, i / 3);
-            ctx.fillStyle = '#e5cfa9';
-            ctx.fillRect(px, tL.sy, w * 0.065, h);
-            ctx.strokeRect(px, tL.sy, w * 0.065, h);
+            ctx.fillStyle = '#e5cfa9'; ctx.fillRect(px, tL.sy, w * 0.065, h); ctx.strokeRect(px, tL.sy, w * 0.065, h);
           }
-          // 横栏（高栏有红白警示条提示必须高蓄力！）
-          ctx.fillStyle = isHigh ? '#e35c42' : '#fff4df';
-          ctx.fillRect(pL.sx, tL.sy + h * 0.1, w, h * 0.24);
-          ctx.strokeRect(pL.sx, tL.sy + h * 0.1, w, h * 0.24);
           ctx.fillStyle = '#fff4df';
-          ctx.fillRect(pL.sx, tL.sy + h * 0.52, w, h * 0.22);
-          ctx.strokeRect(pL.sx, tL.sy + h * 0.52, w, h * 0.22);
+          ctx.fillRect(pL.sx, tL.sy + h * 0.12, w, h * 0.26); ctx.strokeRect(pL.sx, tL.sy + h * 0.12, w, h * 0.26);
+          ctx.fillRect(pL.sx, tL.sy + h * 0.56, w, h * 0.22); ctx.strokeRect(pL.sx, tL.sy + h * 0.56, w, h * 0.22);
         } else if (o.kind === 'hay') {
-          // 立体干草垛（顶面 + 正面）
-          const btL = project(-hw, o.h, o.z + o.depth, cam);
-          const btR = project(hw, o.h, o.z + o.depth, cam);
-          ctx.fillStyle = 'rgb(58 43 34 / 0.24)';
-          ctx.fillRect(pL.sx - 4, pL.sy - 3, w + 8, Math.max(5, h * 0.12));
-
+          const btL = project(-hw, e + o.h, o.z + o.depth, cam);
+          const btR = project(hw, e + o.h, o.z + o.depth, cam);
+          ctx.fillStyle = 'rgb(58 43 34 / 0.22)';
+          ctx.fillRect(pL.sx - 3, pL.sy - 3, w + 6, Math.max(5, h * 0.12));
           if (btL && btR) {
-            ctx.fillStyle = '#f8da6c';
-            ctx.strokeStyle = '#7c5312';
-            ctx.lineWidth = clamp(pL.scale * 0.024, 1.2, 2.8);
-            ctx.beginPath();
-            ctx.moveTo(tL.sx, tL.sy); ctx.lineTo(tR.sx, tR.sy);
-            ctx.lineTo(btR.sx, btR.sy); ctx.lineTo(btL.sx, btL.sy);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f8da6c'; ctx.strokeStyle = '#7c5312'; ctx.lineWidth = clamp(pL.scale * 0.022, 1.2, 2.5);
+            ctx.beginPath(); ctx.moveTo(tL.sx, tL.sy); ctx.lineTo(tR.sx, tR.sy); ctx.lineTo(btR.sx, btR.sy); ctx.lineTo(btL.sx, btL.sy); ctx.closePath(); ctx.fill(); ctx.stroke();
           }
-
           const g = ctx.createLinearGradient(0, tL.sy, 0, pL.sy);
-          g.addColorStop(0, '#f1c747');
-          g.addColorStop(1, '#c88c1e');
-          ctx.fillStyle = g;
-          ctx.strokeStyle = '#734b0f';
-          ctx.lineWidth = clamp(pL.scale * 0.026, 1.2, 3);
-          ctx.fillRect(pL.sx, tL.sy, w, h);
-          ctx.strokeRect(pL.sx, tL.sy, w, h);
-
-          // 绳索
+          g.addColorStop(0, '#f1c747'); g.addColorStop(1, '#c88c1e');
+          ctx.fillStyle = g; ctx.strokeStyle = '#734b0f'; ctx.lineWidth = clamp(pL.scale * 0.024, 1.2, 2.8);
+          ctx.fillRect(pL.sx, tL.sy, w, h); ctx.strokeRect(pL.sx, tL.sy, w, h);
           ctx.fillStyle = '#bf4f30';
           ctx.fillRect(pL.sx + w * 0.24, tL.sy, w * 0.045, h);
           ctx.fillRect(pL.sx + w * 0.72, tL.sy, w * 0.045, h);
@@ -2558,65 +2572,53 @@
         ctx.restore();
       }
 
-      // 蓄力时绘制纵深落点预测环与虚线弧
+      // 蓄力落点预测光圈（真实跟随前方山地/谷地海拔！）
       function drawChargeTrajectory3D(cam) {
         if (!Player.charging || State.mode !== 'playing') return;
         const imp = Player.getJumpImpulse(Player.chargeRatio);
         const airT = (2 * imp.vy) / GRAVITY;
         const landZ = Player.z + imp.vz * airT;
-        const landSeg = World.sampleRoad(landZ);
-        const badLand = landSeg.kind === 'puddle' || landSeg.kind === 'gap'
-          || (landSeg.kind === 'bridge' && Math.abs(Player.x) > landSeg.halfW);
+        const landInfo = World.sampleRoad(landZ);
+        const badLand = landInfo.kind === 'puddle' || landInfo.kind === 'gap'
+          || (landInfo.kind === 'bridge' && Math.abs(Player.x) > landInfo.halfW);
 
-        // 虚线抛物线点
         for (let i = 1; i <= 9; i++) {
           const t = (i / 10) * airT;
           const pz = Player.z + imp.vz * t;
-          const py = imp.vy * t - 0.5 * GRAVITY * t * t;
-          const pt = project(Player.x, Math.max(0.05, py), pz, cam);
+          const baseE = World.sampleRoad(pz).elev;
+          const py = baseE + imp.vy * t - 0.5 * GRAVITY * t * t;
+          const pt = project(Player.x, py, pz, cam);
           if (!pt) continue;
-          ctx.fillStyle = Player.chargeRatio >= 0.99 ? '#e85b42' : (badLand ? '#e8a224' : '#fffaf0');
-          ctx.strokeStyle = '#3a2b22';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(pt.sx, pt.sy, clamp(pt.scale * 0.095, 2.5, 6.5), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = badLand ? '#f2a429' : '#fffaf0';
+          ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, clamp(pt.scale * 0.095, 2.5, 6.2), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
 
-        // 目标落点光圈（直接告诉玩家跳得够不够远！）
-        const lp = project(Player.x, 0.03, landZ, cam);
+        const lp = project(Player.x, landInfo.elev + 0.03, landZ, cam);
         if (lp) {
           ctx.save();
           ctx.translate(lp.sx, lp.sy);
-          const rx = clamp(lp.scale * 0.52, 12, 42);
-          const ry = rx * 0.34;
-          ctx.fillStyle = badLand ? 'rgb(217 56 45 / 0.35)' : 'rgb(66 166 83 / 0.32)';
+          const rx = clamp(lp.scale * 0.56, 13, 44);
+          ctx.fillStyle = badLand ? 'rgb(217 56 45 / 0.34)' : 'rgb(66 166 83 / 0.32)';
           ctx.strokeStyle = badLand ? '#d9382d' : '#fffdf7';
           ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, rx * 0.34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
       }
 
       function drawPlayerShadow3D(cam) {
-        const seg = World.sampleRoad(Player.z);
-        if (seg.kind === 'gap') return;
-        const gp = project(Player.x, 0, Player.z, cam);
+        if (World.sampleRoad(Player.z).kind === 'gap') return;
+        const gp = project(Player.x, Player.groundY, Player.z, cam);
         if (!gp) return;
-        const factor = clamp(1 - Player.y / 2.2, 0.25, 1);
-        ctx.fillStyle = `rgba(48, 36, 26, ${0.28 * factor})`;
-        ctx.beginPath();
-        ctx.ellipse(gp.sx, gp.sy + 3, 28 * factor, 9 * factor, 0, 0, Math.PI * 2);
-        ctx.fill();
+        const f = clamp(1 - Player.y / 2.2, 0.25, 1);
+        ctx.fillStyle = `rgba(48, 36, 26, ${0.26 * f})`;
+        ctx.beginPath(); ctx.ellipse(gp.sx, gp.sy + 3, 28 * f, 9 * f, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 核心绘制：背影版小羊踩独轮车（左右歪斜感超直观！）
+      // 背影小羊踩独轮车
       function drawBackViewSheepUnicycle(cam) {
-        const pt = project(Player.x, Player.y, Player.z, cam);
+        const pt = project(Player.x, Player.groundY + Player.y, Player.z, cam);
         if (!pt) return;
         const danger = Math.abs(Player.angle) > WARN_ANGLE && State.mode === 'playing';
         const isFull = Player.charging && Player.chargeRatio >= 0.99;
@@ -2627,265 +2629,145 @@
         ctx.save();
         ctx.translate(pt.sx, pt.sy);
 
-        // 地面蓄力脉冲光环
         if (Player.charging && State.mode === 'playing') {
-          const r = 24 + Player.chargeRatio * 22;
+          const r = 24 + Player.chargeRatio * 20;
           ctx.strokeStyle = isFull ? 'rgb(227 87 63 / 0.85)' : 'rgb(246 183 60 / 0.82)';
           ctx.lineWidth = isFull ? 4 : 3;
-          ctx.beginPath();
-          ctx.ellipse(0, 2, r, r * 0.28, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 2, r, r * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
         }
 
-        // 绕轮底接地点左右倾斜
         ctx.rotate(Player.angle);
         ctx.scale(s * sqX, s * sqY);
 
-        const crouch = Player.charging ? Player.chargeRatio * 10 : 0;
+        const crouch = Player.charging ? Player.chargeRatio * 9 : 0;
         const pedalL = Math.sin(Player.pedalPhase) * 10;
         const pedalR = -pedalL;
 
-        // 1. 竖直厚橡胶独轮车轮胎（背影视角带滚动横胎纹！）
-        ctx.fillStyle = '#363230';
-        ctx.strokeStyle = '#1f1b19';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.roundRect(-10, -48, 20, 48, 9);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#363230'; ctx.strokeStyle = '#1f1b19'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(-10, -48, 20, 48, 9); ctx.fill(); ctx.stroke();
 
-        // 滚动胎纹
-        ctx.strokeStyle = '#5c5550';
-        ctx.lineWidth = 2.4;
-        const treadStep = 10;
-        const treadOff = (Player.pedalPhase * 7) % treadStep;
-        for (let ty = -44 + treadOff; ty < -4; ty += treadStep) {
-          ctx.beginPath();
-          ctx.moveTo(-7, ty);
-          ctx.lineTo(7, ty);
-          ctx.stroke();
+        ctx.strokeStyle = '#5c5550'; ctx.lineWidth = 2.4;
+        const treadOff = (Player.pedalPhase * 7) % 10;
+        for (let ty = -44 + treadOff; ty < -4; ty += 10) {
+          ctx.beginPath(); ctx.moveTo(-7, ty); ctx.lineTo(7, ty); ctx.stroke();
         }
 
-        // 2. U 形金属轮叉 + 左右曲柄脚踏板
-        ctx.strokeStyle = '#3a2b22';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-14, -24); ctx.lineTo(-14, -46); ctx.lineTo(14, -46); ctx.lineTo(14, -24);
-        ctx.stroke();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(-14, -24); ctx.lineTo(-14, -46); ctx.lineTo(14, -46); ctx.lineTo(14, -24); ctx.stroke();
+        ctx.strokeStyle = '#6db6d9'; ctx.lineWidth = 3.8;
+        ctx.beginPath(); ctx.moveTo(-14, -24); ctx.lineTo(-14, -46); ctx.lineTo(14, -46); ctx.lineTo(14, -24); ctx.stroke();
 
-        ctx.strokeStyle = '#6db6d9';
-        ctx.lineWidth = 3.8;
-        ctx.beginPath();
-        ctx.moveTo(-14, -24); ctx.lineTo(-14, -46); ctx.lineTo(14, -46); ctx.lineTo(14, -24);
-        ctx.stroke();
-
-        // 减震立管与弹簧
         const seatY = -58 + crouch;
         ctx.strokeStyle = isFull ? '#e3573f' : (Player.charging ? '#f29e26' : '#736c66');
         ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.moveTo(0, -46);
-        ctx.lineTo(-5, lerp(-46, seatY, 0.35));
-        ctx.lineTo(5, lerp(-46, seatY, 0.68));
-        ctx.lineTo(0, seatY);
+        ctx.moveTo(0, -46); ctx.lineTo(-5, lerp(-46, seatY, 0.35)); ctx.lineTo(5, lerp(-46, seatY, 0.68)); ctx.lineTo(0, seatY);
         ctx.stroke();
 
-        // 左右踏板
         ctx.fillStyle = '#2d2520';
         ctx.fillRect(-26, -24 + pedalL - 3, 14, 6);
         ctx.fillRect(12, -24 + pedalR - 3, 14, 6);
 
-        // 3. 小羊后腿小黑蹄（精确踩在上下交替的踏板上）
-        const drawBackLeg = (hx, fx, fy) => {
-          ctx.strokeStyle = '#3a2b22';
-          ctx.lineWidth = 9;
+        const drawLeg = (hx, fx, fy) => {
+          ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 9;
           ctx.beginPath(); ctx.moveTo(hx, seatY - 2); ctx.lineTo(fx, fy); ctx.stroke();
-          ctx.strokeStyle = '#755643';
-          ctx.lineWidth = 4.8;
+          ctx.strokeStyle = '#755643'; ctx.lineWidth = 4.8;
           ctx.beginPath(); ctx.moveTo(hx, seatY - 2); ctx.lineTo(fx, fy); ctx.stroke();
           ctx.fillStyle = '#2b2019';
           ctx.beginPath(); ctx.ellipse(fx, fy + 2, 5.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
         };
-        drawBackLeg(-12, -19, -24 + pedalL);
-        drawBackLeg(12, 19, -24 + pedalR);
+        drawLeg(-12, -19, -24 + pedalL);
+        drawLeg(12, 19, -24 + pedalR);
 
-        // 4. 鞍座
-        ctx.fillStyle = '#c85a3b';
-        ctx.strokeStyle = '#3a2b22';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(0, seatY, 17, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#c85a3b'; ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, seatY, 17, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // 5. 小羊前蹄小手（歪向哪边就慌张甩手）
         const bodyY = seatY - 26;
-        const armWave = danger ? Math.sin(State.time * 24) * 0.48 : (Player.charging ? 0.55 : (!Player.onGround ? -0.9 : 0.08));
-        const drawArm = (side) => {
-          const ang = side === -1 ? (Math.PI - (-0.25 + armWave - Player.angle * 0.9)) : (-0.25 + armWave + Player.angle * 0.9);
-          const ox = side * 20;
-          const oy = bodyY + 2;
-          const tx = ox + Math.cos(ang) * 19;
-          const ty = oy + Math.sin(ang) * 19;
-          ctx.strokeStyle = '#3a2b22';
-          ctx.lineWidth = 8.4;
-          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
-          ctx.strokeStyle = '#82614c';
-          ctx.lineWidth = 4.6;
-          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
-        };
-        drawArm(-1);
-        drawArm(1);
+        const armWave = danger ? Math.sin(State.time * 22) * 0.44 : (Player.charging ? 0.5 : (!Player.onGround ? -0.85 : 0.08));
+        [-1, 1].forEach((side) => {
+          const ang = side === -1 ? (Math.PI - (-0.25 + armWave - Player.angle * 0.85)) : (-0.25 + armWave + Player.angle * 0.85);
+          const ox = side * 20, oy = bodyY + 2;
+          const tx = ox + Math.cos(ang) * 18, ty = oy + Math.sin(ang) * 18;
+          ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 8.2; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.strokeStyle = '#82614c'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
+        });
 
-        // 6. 蓬松云朵背影身体
         drawWoolBodyBack(0, bodyY);
 
-        // 可爱颤动圆毛球尾巴
-        const wag = Math.sin(State.time * 12) * 1.8;
-        ctx.fillStyle = '#fffaf0';
-        ctx.strokeStyle = '#3a2b22';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(wag, bodyY + 13, 8.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(Math.sin(State.time * 10) * 1.6, bodyY + 13, 8.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // 7. 后脑勺、深棕双耳与卷毛头顶
         const headY = bodyY - 29;
-        const earBounce = Math.sin(State.time * 10) * 0.08;
         [-1, 1].forEach((side) => {
-          ctx.save();
-          ctx.translate(side * 15, headY + 4);
-          ctx.rotate(side * (0.48 + earBounce));
-          ctx.fillStyle = '#755643';
-          ctx.strokeStyle = '#3a2b22';
-          ctx.lineWidth = 2.2;
+          ctx.save(); ctx.translate(side * 15, headY + 4); ctx.rotate(side * (0.48 + Math.sin(State.time * 8) * 0.07));
+          ctx.fillStyle = '#755643'; ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.ellipse(side * 6, 2, 8.5, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.restore();
         });
 
-        // 绒毛后脑勺
-        ctx.fillStyle = '#3a2b22';
-        for (const l of [{ x: -10, y: 0, r: 10 }, { x: 0, y: -6, r: 11.5 }, { x: 10, y: 0, r: 10 }, { x: 0, y: 5, r: 11 }]) {
-          ctx.beginPath(); ctx.arc(l.x, headY + l.y, l.r + 2.2, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = '#fffaf0';
-        for (const l of [{ x: -10, y: 0, r: 10 }, { x: 0, y: -6, r: 11.5 }, { x: 10, y: 0, r: 10 }, { x: 0, y: 5, r: 11 }]) {
-          ctx.beginPath(); ctx.arc(l.x, headY + l.y, l.r, 0, Math.PI * 2); ctx.fill();
-        }
+        const hLobes = [{ x: -10, y: 0, r: 10 }, { x: 0, y: -6, r: 11.5 }, { x: 10, y: 0, r: 10 }, { x: 0, y: 5, r: 11 }];
+        ctx.fillStyle = '#3a2b22'; hLobes.forEach((l) => { ctx.beginPath(); ctx.arc(l.x, headY + l.y, l.r + 2.2, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = '#fffaf0'; hLobes.forEach((l) => { ctx.beginPath(); ctx.arc(l.x, headY + l.y, l.r, 0, Math.PI * 2); ctx.fill(); });
 
-        // 8. 围巾后颈结与动态飘带流苏
-        const neckY = headY + 13;
-        ctx.save();
-        ctx.translate(0, neckY);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        // 红围巾与流苏
+        ctx.save(); ctx.translate(0, headY + 13);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         if (FX.scarf.length > 1) {
-          const end = FX.scarf[FX.scarf.length - 1];
-          const prev = FX.scarf[FX.scarf.length - 2];
+          const end = FX.scarf[FX.scarf.length - 1], prev = FX.scarf[FX.scarf.length - 2];
           const ta = Math.atan2(end.y - prev.y, end.x - prev.x);
-          ctx.strokeStyle = '#993221';
-          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#993221'; ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(end.x, end.y);
-          ctx.lineTo(end.x + Math.cos(ta - 0.4) * 6, end.y + Math.sin(ta - 0.4) * 6);
-          ctx.moveTo(end.x, end.y);
-          ctx.lineTo(end.x + Math.cos(ta + 0.4) * 6, end.y + Math.sin(ta + 0.4) * 6);
+          ctx.moveTo(end.x, end.y); ctx.lineTo(end.x + Math.cos(ta - 0.4) * 6, end.y + Math.sin(ta - 0.4) * 6);
+          ctx.moveTo(end.x, end.y); ctx.lineTo(end.x + Math.cos(ta + 0.4) * 6, end.y + Math.sin(ta + 0.4) * 6);
           ctx.stroke();
-
-          ctx.strokeStyle = '#993221';
-          ctx.lineWidth = 9.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          for (const node of FX.scarf) ctx.lineTo(node.x, node.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ea6349';
-          ctx.lineWidth = 5.8;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          for (const node of FX.scarf) ctx.lineTo(node.x, node.y);
-          ctx.stroke();
+          ctx.strokeStyle = '#993221'; ctx.lineWidth = 9.5;
+          ctx.beginPath(); ctx.moveTo(0, 0); FX.scarf.forEach((n) => ctx.lineTo(n.x, n.y)); ctx.stroke();
+          ctx.strokeStyle = '#ea6349'; ctx.lineWidth = 5.8;
+          ctx.beginPath(); ctx.moveTo(0, 0); FX.scarf.forEach((n) => ctx.lineTo(n.x, n.y)); ctx.stroke();
         }
-        // 后颈红围巾环
-        ctx.strokeStyle = '#993221';
-        ctx.lineWidth = 9;
+        ctx.strokeStyle = '#993221'; ctx.lineWidth = 9;
         ctx.beginPath(); ctx.moveTo(-13, -1); ctx.quadraticCurveTo(0, 5, 13, -1); ctx.stroke();
-        ctx.strokeStyle = '#ea6349';
-        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = '#ea6349'; ctx.lineWidth = 5.5;
         ctx.beginPath(); ctx.moveTo(-13, -1); ctx.quadraticCurveTo(0, 5, 13, -1); ctx.stroke();
         ctx.restore();
 
-        // 危险倾斜时两侧冒出汗珠
         if (danger) {
-          const sx = Player.angle > 0 ? 22 : -22;
-          ctx.fillStyle = '#6ecdf7';
-          ctx.strokeStyle = '#29799e';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(sx, headY - 2, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = '#6ecdf7'; ctx.strokeStyle = '#29799e'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(Player.angle > 0 ? 22 : -22, headY - 2, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
 
-        // 蓄力条悬浮在小羊头顶上方
         if (Player.charging && State.mode === 'playing') {
           const barY = headY - 30;
-          ctx.fillStyle = 'rgb(255 250 240 / 0.94)';
-          ctx.strokeStyle = '#3a2b22';
-          ctx.lineWidth = 2;
+          ctx.fillStyle = 'rgb(255 250 240 / 0.94)'; ctx.strokeStyle = '#3a2b22'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.roundRect(-26, barY - 5, 52, 10, 5); ctx.fill(); ctx.stroke();
           ctx.fillStyle = isFull ? '#e3573f' : (Player.chargeRatio > 0.6 ? '#f29f24' : '#53b848');
           ctx.beginPath(); ctx.roundRect(-23, barY - 3, Math.max(4, 46 * Player.chargeRatio), 6, 3); ctx.fill();
           if (isFull) {
-            ctx.fillStyle = '#d9382d';
-            ctx.font = '900 11px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('MAX!', 0, barY - 10);
+            ctx.fillStyle = '#d9382d'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('满力!', 0, barY - 10);
           }
         }
 
-        // 摔倒时头顶小星星旋转
         if (State.mode === 'gameover' && State.failKind !== 'water') {
           for (let i = 0; i < 3; i++) {
             const ang = Player.dizzyAngle + (i * Math.PI * 2) / 3;
-            ctx.fillStyle = '#ffd54a';
-            ctx.strokeStyle = '#99600e';
-            ctx.lineWidth = 1.3;
-            ctx.beginPath();
-            ctx.arc(Math.cos(ang) * 18, headY - 24 + Math.sin(ang) * 5, 4.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            ctx.fillStyle = '#ffd54a'; ctx.strokeStyle = '#99600e'; ctx.lineWidth = 1.3;
+            ctx.beginPath(); ctx.arc(Math.cos(ang) * 18, headY - 24 + Math.sin(ang) * 5, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
         }
-
         ctx.restore();
       }
 
       function drawWoolBodyBack(cx, cy) {
         const lobes = [
-          { x: -16, y: 4, r: 12.5 },
-          { x: -15, y: -9, r: 11.8 },
-          { x: -4, y: -15, r: 13.0 },
-          { x: 7, y: -15, r: 12.2 },
-          { x: 16, y: -8, r: 11.6 },
-          { x: 16, y: 6, r: 12.2 },
-          { x: 6, y: 13, r: 12.5 },
-          { x: -6, y: 13, r: 12.5 }
+          { x: -16, y: 4, r: 12.5 }, { x: -15, y: -9, r: 11.8 }, { x: -4, y: -15, r: 13 },
+          { x: 7, y: -15, r: 12.2 }, { x: 16, y: -8, r: 11.6 }, { x: 16, y: 6, r: 12.2 },
+          { x: 6, y: 13, r: 12.5 }, { x: -6, y: 13, r: 12.5 }
         ];
-        ctx.fillStyle = '#3a2b22';
-        for (const l of lobes) {
-          ctx.beginPath(); ctx.arc(cx + l.x, cy + l.y, l.r + 2.4, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = '#fffaf0';
-        for (const l of lobes) {
-          ctx.beginPath(); ctx.arc(cx + l.x, cy + l.y, l.r, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.fillStyle = '#3a2b22'; lobes.forEach((l) => { ctx.beginPath(); ctx.arc(cx + l.x, cy + l.y, l.r + 2.4, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = '#fffaf0'; lobes.forEach((l) => { ctx.beginPath(); ctx.arc(cx + l.x, cy + l.y, l.r, 0, Math.PI * 2); ctx.fill(); });
         ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
-
-        // 底部淡暖阴影
         ctx.fillStyle = 'rgb(225 208 184 / 0.5)';
         ctx.beginPath(); ctx.ellipse(cx, cy + 9, 17, 8, 0, 0, Math.PI * 2); ctx.fill();
       }
@@ -2895,66 +2777,46 @@
           const pt = project(p.x, p.y, p.z, cam);
           if (!pt) continue;
           const a = clamp(p.life / p.maxLife, 0, 1);
-          ctx.save();
-          ctx.globalAlpha = a;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(pt.sx, pt.sy, p.r * (0.45 + 0.55 * a), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(pt.sx, pt.sy, p.r * (0.45 + 0.55 * a), 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
       }
 
       function drawWindOverlay(W, H) {
-        if (Math.abs(Player.gustVisual) < 0.08 || prefersReducedMotion) return;
+        if (Math.abs(Player.gustVisual) < 0.1 || prefersReducedMotion) return;
         const dir = Math.sign(Player.gustVisual);
-        const a = Math.min(0.48, Math.abs(Player.gustVisual) * 0.48);
         ctx.save();
-        ctx.strokeStyle = `rgba(255, 255, 255, ${a})`;
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 6; i++) {
-          const off = ((State.time * 460 * dir + i * 110) % (W + 120) + (W + 120)) % (W + 120) - 60;
-          const y = H * 0.28 + i * (H * 0.085);
-          ctx.beginPath();
-          ctx.moveTo(off, y);
-          ctx.lineTo(off + 44 * dir, y + 6);
-          ctx.stroke();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(0.42, Math.abs(Player.gustVisual) * 0.42)})`;
+        ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        for (let i = 0; i < 5; i++) {
+          const off = ((State.time * 360 * dir + i * 120) % (W + 120) + (W + 120)) % (W + 120) - 60;
+          const y = H * 0.3 + i * (H * 0.09);
+          ctx.beginPath(); ctx.moveTo(off, y); ctx.lineTo(off + 40 * dir, y + 5); ctx.stroke();
         }
         ctx.restore();
       }
 
       function drawNotices(W, hy) {
         ctx.save();
-        ctx.textAlign = 'center';
-        ctx.font = '900 18px sans-serif';
-        for (let i = 0; i < FX.texts.length; i++) {
-          const t = FX.texts[i];
+        ctx.textAlign = 'center'; ctx.font = '900 18px sans-serif';
+        FX.texts.forEach((t, i) => {
           const a = clamp(t.life / t.maxLife, 0, 1);
-          const y = hy + 68 - (1 - a) * 32 + i * 22;
-          ctx.globalAlpha = a;
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = '#fffaf0';
-          ctx.strokeText(t.text, W * 0.5, y);
-          ctx.fillStyle = t.color;
-          ctx.fillText(t.text, W * 0.5, y);
-        }
+          const y = Math.max(122, hy + 52) - (1 - a) * 28 + i * 24;
+          ctx.globalAlpha = a; ctx.lineWidth = 4; ctx.strokeStyle = '#fffaf0';
+          ctx.strokeText(t.text, W * 0.5, y); ctx.fillStyle = t.color; ctx.fillText(t.text, W * 0.5, y);
+        });
         ctx.restore();
       }
 
-      // ==================== 固定步长主循环 ====================
       let lastTime = performance.now();
       let acc = 0;
-
       function loop(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
         if (State.mode !== 'paused') {
           acc += dt;
-          while (acc >= FIXED_DT) {
-            stepSim(FIXED_DT);
-            acc -= FIXED_DT;
-          }
+          while (acc >= FIXED_DT) { stepSim(FIXED_DT); acc -= FIXED_DT; }
         }
         render();
         requestAnimationFrame(loop);
@@ -2973,23 +2835,17 @@
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
       let deferredInstallPrompt = null;
-
-      if (!isStandalone && isIos) {
-        pwaBtn.hidden = false;
-      }
-
+      if (!isStandalone && isIos) pwaBtn.hidden = false;
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
         if (!isStandalone) pwaBtn.hidden = false;
       });
-
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         pwaBtn.hidden = true;
         showToast('已安装到主屏幕，断网也能畅玩！');
       });
-
       pwaBtn.addEventListener('click', async () => {
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
@@ -3002,7 +2858,6 @@
           showToast('点浏览器右上角菜单 →「安装应用 / 添加到主屏幕」', 3600);
         }
       });
-
       const isSecureLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || isSecureLocal)) {
         window.addEventListener('load', () => {
