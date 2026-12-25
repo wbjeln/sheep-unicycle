@@ -1,5 +1,5 @@
 /* 小羊踩独轮车 PWA 离线缓存 Service Worker */
-const CACHE_NAME = 'sheep-unicycle-pwa-v2';
+const CACHE_NAME = 'sheep-unicycle-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
