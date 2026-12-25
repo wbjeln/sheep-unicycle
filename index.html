@@ -374,19 +374,18 @@
       color: #205c19;
     }
 
-    /* 底部双拇指按钮 + 单指拖动提示 */
+    /* 底部极简操作提示（已移除左右按钮，画面更通透） */
     .hud-bottom {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 0.55rem;
-      padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-      padding-left: max(0.9rem, env(safe-area-inset-left, 0px));
-      padding-right: max(0.9rem, env(safe-area-inset-right, 0px));
+      align-items: center;
+      justify-content: center;
+      padding-bottom: max(1.1rem, env(safe-area-inset-bottom, 0px));
+      padding-left: 1rem;
+      padding-right: 1rem;
       pointer-events: none;
       z-index: 13;
       transition: opacity 220ms ease-out;
@@ -397,63 +396,19 @@
       pointer-events: none;
     }
 
-    .steer-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.15rem;
-      inline-size: clamp(76px, 20vw, 94px);
-      block-size: clamp(76px, 20vw, 94px);
-      border-radius: 50%;
-      background: rgb(255 250 240 / 0.88);
-      border: 3px solid var(--card-border);
-      box-shadow: 0 5px 0 rgb(118 88 54 / 0.32), 0 9px 22px rgb(40 30 22 / 0.2);
-      color: var(--ink);
-      pointer-events: auto;
-      touch-action: none;
-      backdrop-filter: blur(4px);
-    }
-
-    .steer-btn svg {
-      width: 28px;
-      height: 28px;
-      pointer-events: none;
-    }
-
-    .steer-btn span {
-      font-size: 0.76rem;
-      font-weight: 900;
-      line-height: 1;
-      pointer-events: none;
-    }
-
-    .steer-btn.is-pressed {
-      transform: translateY(3px) scale(0.95);
-      background: #ffe7ad;
-      border-color: var(--sun-deep);
-      box-shadow: 0 2px 0 rgb(118 88 54 / 0.32);
-    }
-
-    .steer-btn.is-hint {
-      border-color: var(--coral);
-      background: #ffe4dc;
-      box-shadow: 0 0 0 5px rgb(227 87 63 / 0.28), 0 5px 0 #a83926;
-    }
-
     .jump-tip-badge {
-      margin-bottom: 0.85rem;
-      padding: 0.36rem 0.72rem;
+      padding: 0.42rem 0.9rem;
       background: rgb(255 250 240 / 0.88);
       border: 2px dashed rgb(138 100 58 / 0.5);
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: var(--ink-soft);
       text-align: center;
       line-height: 1.3;
       pointer-events: none;
       transition: opacity 400ms ease-out;
+      backdrop-filter: blur(4px);
     }
 
     .jump-tip-badge.is-faded {
@@ -809,25 +764,9 @@
       <button type="button" class="gyro-calib-btn" id="gyroCalibBtn" aria-label="重新校准陀螺仪">校准</button>
     </div>
 
-    <!-- 底部平衡控制（支持双键、单指按住微拖、以及防抖陀螺仪） -->
+    <!-- 底部极简提示（无按钮，单指按住蓄力并左右微拖控平衡） -->
     <div class="hud-bottom is-hidden" id="hudBottom">
-      <button type="button" class="steer-btn" id="btnLeft" aria-label="向左拉回平衡">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M15 18l-6-6 6-6" />
-          <path d="M9 12h10" />
-        </svg>
-        <span>往左扶</span>
-      </button>
-
-      <div class="jump-tip-badge" id="jumpTipBadge">按住蓄力跳 · 左右微拖控平衡</div>
-
-      <button type="button" class="steer-btn" id="btnRight" aria-label="向右拉回平衡">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 18l6-6-6-6" />
-          <path d="M5 12h10" />
-        </svg>
-        <span>往右扶</span>
-      </button>
+      <div class="jump-tip-badge" id="jumpTipBadge">按住蓄力跳 · 左右滑动控平衡</div>
     </div>
 
     <!-- 封面卡片 -->
@@ -1216,15 +1155,15 @@
         };
       })();
 
-      // ==================== 三合一顺手输入控制器（单指微拖 + 双按钮 + 防抖稳手陀螺仪） ====================
+      // ==================== 输入控制器（单指按住蓄力+微拖 + 防抖稳手陀螺仪） ====================
       const Input = {
-        leftPtrs: new Set(),
-        rightPtrs: new Set(),
         keyLeft: false,
         keyRight: false,
         keyCharge: false,
         chargePtrId: null,
         chargeStartX: 0,
+        chargeStartY: 0,
+        chargeCurX: 0,
         dragSteer: 0,           // 按住蓄力同时左右滑动的微调指令 [-1, 1]
         gyroEnabled: false,
         gyroHasData: false,
@@ -1234,18 +1173,16 @@
         gyroTimer: null,
         gyroDampTimer: 0,       // 松手起跳后的短暂防抖抑制窗口（秒）
 
-        get leftActive() { return this.leftPtrs.size > 0 || this.keyLeft; },
-        get rightActive() { return this.rightPtrs.size > 0 || this.keyRight; },
         get chargeHeld() { return this.chargePtrId !== null || this.keyCharge; },
 
-        // 统一平衡输入：按钮优先级最高 → 单指微拖 → 防抖稳手陀螺仪
+        // 统一平衡输入：键盘测试键 → 单指按住左右微拖 → 防抖稳手陀螺仪
         getBalanceCommand() {
-          let btn = 0;
-          if (this.leftActive) btn -= 1;
-          if (this.rightActive) btn += 1;
-          if (btn !== 0) return { val: btn, source: 'button' };
+          let kb = 0;
+          if (this.keyLeft) kb -= 1;
+          if (this.keyRight) kb += 1;
+          if (kb !== 0) return { val: kb, source: 'key' };
 
-          if (this.chargePtrId !== null && Math.abs(this.dragSteer) > 0.08) {
+          if (this.chargePtrId !== null && Math.abs(this.dragSteer) > 0.05) {
             return { val: this.dragSteer, source: 'drag' };
           }
 
@@ -1258,8 +1195,6 @@
         },
 
         clear() {
-          this.leftPtrs.clear();
-          this.rightPtrs.clear();
           this.keyLeft = false;
           this.keyRight = false;
           this.keyCharge = false;
@@ -1620,8 +1555,6 @@
         pauseBtn: document.getElementById('pauseBtn'),
         hudBottom: document.getElementById('hudBottom'),
         jumpTipBadge: document.getElementById('jumpTipBadge'),
-        btnLeft: document.getElementById('btnLeft'),
-        btnRight: document.getElementById('btnRight'),
         titleOverlay: document.getElementById('titleOverlay'),
         pauseOverlay: document.getElementById('pauseOverlay'),
         gameOverOverlay: document.getElementById('gameOverOverlay'),
@@ -1760,18 +1693,18 @@
       async function toggleGyro() {
         if (Input.gyroEnabled) {
           disableGyro();
-          showToast('已切换回按钮 / 单指微拖控平衡');
+          showToast('已切换回单指按住左右滑动控平衡');
           return;
         }
         if (typeof window.DeviceOrientationEvent === 'undefined') {
-          showToast('当前设备不支持陀螺仪，推荐直接按住屏幕左右微拖');
+          showToast('当前设备不支持陀螺仪，直接按住屏幕左右滑动即可');
           return;
         }
         try {
           if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
             const res = await window.DeviceOrientationEvent.requestPermission();
             if (res !== 'granted') {
-              showToast('未授予运动传感器权限，可直接使用按钮或按住微拖');
+              showToast('未授予运动传感器权限，可直接使用单指滑动');
               return;
             }
           }
@@ -1791,46 +1724,35 @@
         Input.gyroTimer = setTimeout(() => {
           if (Input.gyroEnabled && !Input.gyroHasData) {
             disableGyro();
-            showToast('未检测到陀螺仪信号，请用按钮或单指左右微拖');
+            showToast('未检测到陀螺仪信号，请用单指左右滑动');
           }
         }, 1800);
       }
 
-      // ==================== 事件绑定（按住屏幕左右滑动即可顺便控平衡！） ====================
-      function bindSteer(el, side) {
-        const ptrs = side === 'left' ? Input.leftPtrs : Input.rightPtrs;
-        const sync = () => el.classList.toggle('is-pressed', side === 'left' ? Input.leftActive : Input.rightActive);
-        el.addEventListener('pointerdown', (e) => {
-          e.preventDefault(); e.stopPropagation();
-          AudioEngine.unlock();
-          try { el.setPointerCapture(e.pointerId); } catch {}
-          ptrs.add(e.pointerId); sync();
-        });
-        const up = (e) => { e.stopPropagation(); ptrs.delete(e.pointerId); sync(); };
-        el.addEventListener('pointerup', up);
-        el.addEventListener('pointercancel', up);
-        el.addEventListener('lostpointercapture', up);
-      }
-      bindSteer(ui.btnLeft, 'left');
-      bindSteer(ui.btnRight, 'right');
-
+      // ==================== 单指按住蓄力 + 左右微拖事件绑定 ====================
       canvas.addEventListener('pointerdown', (e) => {
         if (State.mode !== 'playing') return;
         e.preventDefault();
         AudioEngine.unlock();
         if (Input.chargePtrId === null) {
+          const rect = canvas.getBoundingClientRect();
           Input.chargePtrId = e.pointerId;
-          Input.chargeStartX = e.clientX;
+          Input.chargeStartX = e.clientX - rect.left;
+          Input.chargeStartY = e.clientY - rect.top;
+          Input.chargeCurX = Input.chargeStartX;
           Input.dragSteer = 0;
           try { canvas.setPointerCapture(e.pointerId); } catch {}
         }
       });
       canvas.addEventListener('pointermove', (e) => {
         if (e.pointerId === Input.chargePtrId) {
-          // 手指按下蓄力时顺便左右微拖 65px 即为满舵，单手丝滑控平衡！
-          const dx = e.clientX - Input.chargeStartX;
-          const dead = 8;
-          Input.dragSteer = Math.abs(dx) <= dead ? 0 : clamp((Math.sign(dx) * (Math.abs(dx) - dead)) / 62, -1, 1);
+          const rect = canvas.getBoundingClientRect();
+          const curX = e.clientX - rect.left;
+          Input.chargeCurX = curX;
+          // 轻柔 deadzone 6px，左右滑动 55px 即达满舵，单手轻松精准
+          const dx = curX - Input.chargeStartX;
+          const dead = 6;
+          Input.dragSteer = Math.abs(dx) <= dead ? 0 : clamp((Math.sign(dx) * (Math.abs(dx) - dead)) / 55, -1, 1);
         }
       });
       const releaseCharge = (e) => {
@@ -1847,8 +1769,8 @@
       window.addEventListener('keydown', (e) => {
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
         if (e.repeat && (e.code === 'Space' || e.code === 'KeyR' || e.code === 'KeyP')) return;
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') { Input.keyLeft = true; ui.btnLeft.classList.add('is-pressed'); }
-        else if (e.code === 'ArrowRight' || e.code === 'KeyD') { Input.keyRight = true; ui.btnRight.classList.add('is-pressed'); }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') Input.keyLeft = true;
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') Input.keyRight = true;
         else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
           if (State.mode === 'title' || State.mode === 'gameover') startGame();
           else if (State.mode === 'playing') { AudioEngine.unlock(); Input.keyCharge = true; }
@@ -1858,8 +1780,8 @@
         } else if (e.code === 'KeyR' && State.mode !== 'title') startGame();
       });
       window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') { Input.keyLeft = false; ui.btnLeft.classList.toggle('is-pressed', Input.leftActive); }
-        else if (e.code === 'ArrowRight' || e.code === 'KeyD') { Input.keyRight = false; ui.btnRight.classList.toggle('is-pressed', Input.rightActive); }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') Input.keyLeft = false;
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') Input.keyRight = false;
         else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') Input.keyCharge = false;
       });
 
@@ -1894,8 +1816,6 @@
       // ==================== 状态切换 ====================
       function startGame() {
         Input.clear();
-        ui.btnLeft.classList.remove('is-pressed', 'is-hint');
-        ui.btnRight.classList.remove('is-pressed', 'is-hint');
         ui.windBadge.classList.remove('is-show');
         AudioEngine.stopCharge();
 
@@ -1919,8 +1839,6 @@
         State.mode = 'paused';
         AudioEngine.stopCharge();
         Input.clear();
-        ui.btnLeft.classList.remove('is-pressed', 'is-hint');
-        ui.btnRight.classList.remove('is-pressed', 'is-hint');
         ui.pauseOverlay.classList.remove('is-hidden');
         syncGyroUI();
       }
@@ -1955,8 +1873,6 @@
         State.mode = 'gameover';
         State.failKind = kind;
         Input.clear();
-        ui.btnLeft.classList.remove('is-pressed', 'is-hint');
-        ui.btnRight.classList.remove('is-pressed', 'is-hint');
         ui.windBadge.classList.remove('is-show');
         AudioEngine.playFail(kind);
         FX.shake = prefersReducedMotion ? 2 : 9;
@@ -2203,11 +2119,10 @@
         ui.balancePointer.style.left = `${50 + ratio * 44}%`;
         const danger = Math.abs(Player.angle) > WARN_ANGLE && State.mode === 'playing';
         ui.balanceMeter.classList.toggle('is-danger', danger);
-        ui.btnLeft.classList.toggle('is-hint', danger && Player.angle > 0);
-        ui.btnRight.classList.toggle('is-hint', danger && Player.angle < 0);
 
         if (danger) {
-          ui.balanceLabel.textContent = Player.angle > 0 ? '快往左扶!' : '快往右扶!';
+          const hintVerb = Input.gyroEnabled && Input.gyroHasData ? '倾' : '滑';
+          ui.balanceLabel.textContent = Player.angle > 0 ? `← 快往左${hintVerb}!` : `快往右${hintVerb} →!`;
         } else if (Math.abs(Player.angle) > 0.35) {
           ui.balanceLabel.textContent = Player.angle > 0 ? '略偏右' : '略偏左';
         } else {
@@ -2293,11 +2208,39 @@
         drawPlayerShadow3D(cam);
         drawBackViewSheepUnicycle(cam);
 
-        // 6. 粒子、微风与飘字
+        // 6. 粒子、微风、单指滑动微操指示与飘字
         drawParticles3D(cam);
         drawWindOverlay(W, H);
+        drawDragGuide();
         drawNotices(W, cam.horizonY);
 
+        ctx.restore();
+      }
+
+      // 仅在手指按住拖动时淡雅显现的水平滑动引导条，松手即消，零常驻遮挡
+      function drawDragGuide() {
+        if (State.mode !== 'playing' || Input.chargePtrId === null) return;
+        const ox = clamp(Input.chargeStartX, 72, State.W - 72);
+        const oy = clamp(Input.chargeStartY, 150, State.H - 64);
+        const dx = clamp(Input.chargeCurX - Input.chargeStartX, -61, 61);
+        ctx.save();
+        ctx.globalAlpha = 0.8;
+        // 滑槽底线
+        ctx.strokeStyle = 'rgb(255 250 240 / 0.88)';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ox - 58, oy); ctx.lineTo(ox + 58, oy); ctx.stroke();
+        ctx.strokeStyle = 'rgb(58 43 34 / 0.32)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(ox - 58, oy); ctx.lineTo(ox + 58, oy); ctx.stroke();
+        // 中心刻点
+        ctx.fillStyle = '#fffaf0';
+        ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+        // 当前滑块
+        ctx.fillStyle = Math.abs(Input.dragSteer) > 0.1 ? '#ffca4f' : '#fffaf0';
+        ctx.strokeStyle = '#3a2b22';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(ox + dx, oy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
